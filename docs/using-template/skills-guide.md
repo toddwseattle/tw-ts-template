@@ -28,11 +28,11 @@ inputs.
 
 ### Package types
 
-| Type | Node built-ins | Vitest env | Use for |
-|---|---|---|---|
-| `universal` | ❌ blocked by ESLint | `node` | Types, schemas, pure utilities — safe in browser and Node |
-| `node-only` | ✅ allowed | `node` | DB clients, file I/O, server-only utilities |
-| `browser-only` | ❌ blocked by ESLint | `jsdom` | React component libraries, DOM utilities |
+| Type           | Node built-ins       | Vitest env | Use for                                                   |
+| -------------- | -------------------- | ---------- | --------------------------------------------------------- |
+| `universal`    | ❌ blocked by ESLint | `node`     | Types, schemas, pure utilities — safe in browser and Node |
+| `node-only`    | ✅ allowed           | `node`     | DB clients, file I/O, server-only utilities               |
+| `browser-only` | ❌ blocked by ESLint | `jsdom`    | React component libraries, DOM utilities                  |
 
 ### What the skill does
 
@@ -99,14 +99,14 @@ Playwright project can reach it before writing e2e tests.
 
 ### Commit types
 
-| Type | When |
-|---|---|
-| `feat` | New feature or behavior |
-| `fix` | Bug fix |
+| Type       | When                            |
+| ---------- | ------------------------------- |
+| `feat`     | New feature or behavior         |
+| `fix`      | Bug fix                         |
 | `refactor` | Behavior-preserving restructure |
-| `test` | Adding or fixing tests |
-| `docs` | Documentation only |
-| `chore` | Build, tooling, CI changes |
+| `test`     | Adding or fixing tests          |
+| `docs`     | Documentation only              |
+| `chore`    | Build, tooling, CI changes      |
 
 ### Example invocations
 
@@ -166,10 +166,10 @@ This is the single command you need before a PR. The skill adds diagnostic steps
 
 ### Coverage targets
 
-| Threshold | Meaning |
-|---|---|
-| 70% | CI gate — builds fail below this |
-| 80% | Quality target — flagged by this skill |
+| Threshold | Meaning                                |
+| --------- | -------------------------------------- |
+| 70%       | CI gate — builds fail below this       |
+| 80%       | Quality target — flagged by this skill |
 
 ### Example invocations
 

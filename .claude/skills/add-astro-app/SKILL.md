@@ -14,11 +14,13 @@ Creates `apps/<name>/` (Astro 5 + React 19 + Tailwind CSS 4) and `apps/<name>-e2
 ### 1. Scaffold the Astro project
 
 From the repo root:
+
 ```bash
 pnpm create astro@latest apps/<name> -- --template minimal --typescript strict --no-install --no-git
 ```
 
 Then update the generated tsconfig to extend the base:
+
 ```json
 // apps/<name>/tsconfig.json
 {
@@ -51,12 +53,8 @@ import tailwind from '@astrojs/tailwind';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://example.com',  // update
-  integrations: [
-    react(),
-    tailwind({ applyBaseStyles: false }),
-    sitemap(),
-  ],
+  site: 'https://example.com', // update
+  integrations: [react(), tailwind({ applyBaseStyles: false }), sitemap()],
 });
 ```
 
@@ -80,11 +78,13 @@ export default defineConfig({
 ```
 
 Add `src/test/setup.ts`:
+
 ```ts
 import '@testing-library/jest-dom';
 ```
 
 Add to `package.json` scripts:
+
 ```json
 "test": "vitest run",
 "test:watch": "vitest",
@@ -95,7 +95,7 @@ Add to `package.json` scripts:
 ### 5. Create `apps/<name>/src/index.css`
 
 ```css
-@import "tailwindcss";
+@import 'tailwindcss';
 ```
 
 Import in `src/layouts/Base.astro`.
@@ -107,6 +107,7 @@ mkdir -p apps/<name>-e2e/src
 ```
 
 `apps/<name>-e2e/package.json`:
+
 ```json
 {
   "name": "<name>-e2e",
@@ -120,6 +121,7 @@ mkdir -p apps/<name>-e2e/src
 ```
 
 `apps/<name>-e2e/playwright.config.ts`:
+
 ```ts
 import { defineConfig, devices } from '@playwright/test';
 
@@ -143,6 +145,7 @@ Add `apps/<name>-e2e/src/homepage.spec.ts` with a heading-visibility test.
 ### 7. Add Astro-specific AGENTS.md
 
 Create `apps/<name>/AGENTS.md` covering:
+
 - Astro-first decision tree (HTML/CSS → `.astro`; interactivity → React + `client:*`)
 - Content Collections schema location
 - No browser APIs in `.astro` frontmatter

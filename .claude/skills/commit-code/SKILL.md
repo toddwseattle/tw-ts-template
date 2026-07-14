@@ -9,6 +9,7 @@ argument-hint: 'Optional: scope or issue ID, e.g. "web" or "issue: 42"'
 ## Procedure
 
 1. **Check status**
+
    ```bash
    git status -sb
    git diff --stat
@@ -25,15 +26,19 @@ argument-hint: 'Optional: scope or issue ID, e.g. "web" or "issue: 42"'
    and suggest adding to `.gitignore` instead of staging.
 
 5. **Stage intentionally**
+
    ```bash
    git add <specific-files>
    ```
+
    Never `git add -A` without reviewing untracked files first.
 
 6. **Draft commit messages** — Conventional Commits format:
+
    ```
    type(scope): short summary (≤72 chars)
    ```
+
    Allowed types: `feat`, `fix`, `docs`, `test`, `chore`, `refactor`, `build`, `ci`, `perf`
 
    Propose 3 options ranked by fit.

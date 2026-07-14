@@ -16,6 +16,7 @@ apps/web-e2e/
 ```
 
 Run commands from the repo root:
+
 ```bash
 pnpm --filter web-e2e e2e          # Run all tests
 pnpm --filter web-e2e e2e:ui       # Interactive Playwright UI
@@ -23,6 +24,7 @@ pnpm --filter web-e2e e2e:report   # Show last HTML report
 ```
 
 Or from `apps/web-e2e/`:
+
 ```bash
 npx playwright test                         # All tests
 npx playwright test src/app.spec.ts         # Single file
@@ -34,6 +36,7 @@ npx playwright codegen http://localhost:5173 # Record new test
 ## Writing Tests
 
 Prefer durable locators in this order:
+
 1. `getByRole('button', { name: /save/i })`
 2. `getByLabel('Email address')`
 3. `getByText('Sign in')`
@@ -77,6 +80,7 @@ npx playwright test --video=on
 
 Use the `add-astro-app` skill — it creates the paired `<name>-e2e/` project automatically.
 For a standalone e2e project, copy `apps/web-e2e/` structure and update:
+
 - `playwright.config.ts` — `webServer.command`, `baseURL`, `testDir`
 - `package.json` — `name`
 

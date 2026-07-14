@@ -36,25 +36,30 @@ pnpm --filter <scope> test:coverage
 ## Refactor Checklist
 
 ### Safety first
+
 - Tests green before any change
 - Refactor incrementally — one hotspot at a time
 - Preserve public API shapes unless explicitly asked to change them
 
 ### DRY
+
 - Extract repeated branching, mapping, or formatting into shared utilities
 - Prefer pure functions with table-driven tests
 - Re-run `npx jscpd` after each fix to measure improvement
 
 ### shared-types boundary
+
 - Anything moved to `packages/shared-types` must not use Node built-ins
 - Run `eslint packages/shared-types/src` after any move
 
 ### Large file decomposition (>200 lines)
+
 - Split by responsibility: data fetching, presentation, pure helpers
 - Maintain original exports to avoid breaking consumers
 - Add tests for each extracted unit before deleting original
 
 ### Circular dependency rule
+
 - Zero new circular dependencies permitted
 - Fix by extracting shared types to a lower-level module or `packages/`
 
@@ -63,10 +68,12 @@ pnpm --filter <scope> test:coverage
 Report findings: `high` / `medium` / `low`.
 
 For each finding:
+
 - File path, issue type, severity
 - Concrete fix recommendation
 
 After fixes:
+
 - Before/after jscpd and madge metrics
 - Commands run and pass/fail
 - Residual risks

@@ -11,16 +11,16 @@ Playwright e2e. Uses ESLint 9 flat config, Prettier, and Husky + lint-staged.
 
 ## Stack
 
-| Layer | Technology |
-|---|---|
-| Package manager | pnpm 11 (workspaces) |
-| Language | TypeScript 5.9, strict: true |
-| SPA | Vite 8, React 19, Tailwind CSS 4 |
-| Node/CLI | Vite 8 lib mode, yargs |
-| Test | Vitest 4 (jsdom / node per package) |
-| e2e | Playwright |
-| Lint | ESLint 9 flat config |
-| Formatter | Prettier 3 |
+| Layer           | Technology                          |
+| --------------- | ----------------------------------- |
+| Package manager | pnpm 11 (workspaces)                |
+| Language        | TypeScript 5.9, strict: true        |
+| SPA             | Vite 8, React 19, Tailwind CSS 4    |
+| Node/CLI        | Vite 8 lib mode, yargs              |
+| Test            | Vitest 4 (jsdom / node per package) |
+| e2e             | Playwright                          |
+| Lint            | ESLint 9 flat config                |
+| Formatter       | Prettier 3                          |
 
 ## Workspace Layout
 
@@ -35,12 +35,12 @@ packages/
 
 ## Sub-agents
 
-| Agent | File | Scope |
-|---|---|---|
-| web-feature | `.claude/agents/web-feature.md` | `apps/web/` |
-| cli-feature | `.claude/agents/cli-feature.md` | `apps/cli/` |
+| Agent        | File                             | Scope                    |
+| ------------ | -------------------------------- | ------------------------ |
+| web-feature  | `.claude/agents/web-feature.md`  | `apps/web/`              |
+| cli-feature  | `.claude/agents/cli-feature.md`  | `apps/cli/`              |
 | shared-types | `.claude/agents/shared-types.md` | `packages/shared-types/` |
-| verify-repo | `.claude/agents/verify-repo.md` | Full workspace |
+| verify-repo  | `.claude/agents/verify-repo.md`  | Full workspace           |
 
 When crossing boundaries (e.g. a new type in shared-types consumed by web), complete
 shared-types changes first, run `pnpm --filter shared-types build`, then move to web.
@@ -69,13 +69,14 @@ pnpm run verify
 ## Adding New Packages or Apps
 
 Use the skills:
+
 - `.claude/skills/add-library` — new `packages/<name>` with ESLint scope + path alias
 - `.claude/skills/add-astro-app` — Astro 5 site + Playwright e2e project
 
 ## Pointers into `docs/agent/`
 
-| Guide | What it covers |
-|---|---|
+| Guide                        | What it covers                                  |
+| ---------------------------- | ----------------------------------------------- |
 | `docs/agent/architecture.md` | System layout, dependency rules, team ownership |
-| `docs/agent/testing.md` | What to test, Vitest + Playwright patterns |
-| `docs/agent/decisions/` | ADR index |
+| `docs/agent/testing.md`      | What to test, Vitest + Playwright patterns      |
+| `docs/agent/decisions/`      | ADR index                                       |

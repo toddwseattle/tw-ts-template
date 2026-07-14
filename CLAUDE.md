@@ -53,23 +53,23 @@ Full dependency and ownership map: [docs/agent/architecture.md](docs/agent/archi
 
 ## Skills
 
-| Skill | When to use |
-|---|---|
-| `.claude/skills/add-library` | Add a new shared package to `packages/` |
-| `.claude/skills/add-astro-app` | Add an Astro 5 site + Playwright e2e project |
-| `.claude/skills/commit-code` | Stage and commit with conventional messages |
-| `.claude/skills/verify-repo` | Full verification before PR |
-| `.claude/skills/testing-review` | Audit coverage and test quality |
-| `.claude/skills/update-docs` | Keep docs in sync after significant changes |
-| `.claude/skills/cleanup-hotspots` | Refactor pass using madge + jscpd |
-| `.claude/skills/playwright-cli` | Playwright e2e patterns and debugging |
-| `.claude/skills/link-workspace-packages` | Wire pnpm workspace dependencies |
+| Skill                                    | When to use                                  |
+| ---------------------------------------- | -------------------------------------------- |
+| `.claude/skills/add-library`             | Add a new shared package to `packages/`      |
+| `.claude/skills/add-astro-app`           | Add an Astro 5 site + Playwright e2e project |
+| `.claude/skills/commit-code`             | Stage and commit with conventional messages  |
+| `.claude/skills/verify-repo`             | Full verification before PR                  |
+| `.claude/skills/testing-review`          | Audit coverage and test quality              |
+| `.claude/skills/update-docs`             | Keep docs in sync after significant changes  |
+| `.claude/skills/cleanup-hotspots`        | Refactor pass using madge + jscpd            |
+| `.claude/skills/playwright-cli`          | Playwright e2e patterns and debugging        |
+| `.claude/skills/link-workspace-packages` | Wire pnpm workspace dependencies             |
 
 ## Sub-agents
 
-| Agent | Scope |
-|---|---|
-| `.claude/agents/web-feature.md` | `apps/web/` React components and pages |
-| `.claude/agents/cli-feature.md` | `apps/cli/` commands and backend features |
+| Agent                            | Scope                                      |
+| -------------------------------- | ------------------------------------------ |
+| `.claude/agents/web-feature.md`  | `apps/web/` React components and pages     |
+| `.claude/agents/cli-feature.md`  | `apps/cli/` commands and backend features  |
 | `.claude/agents/shared-types.md` | `packages/shared-types/` types and schemas |
-| `.claude/agents/verify-repo.md` | Repo-wide verification |
+| `.claude/agents/verify-repo.md`  | Repo-wide verification                     |

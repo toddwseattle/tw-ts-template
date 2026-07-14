@@ -25,6 +25,7 @@ pnpm --filter shared-types typecheck     # tsc --noEmit
 ## Impact of Changes
 
 After a type change:
+
 1. `pnpm --filter shared-types build`
 2. `pnpm run typecheck` — catches all breakages across apps
 3. Fix consumers in same PR as the type change

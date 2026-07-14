@@ -4,19 +4,19 @@ Reference `.github/test-instructions.md` for code patterns. This file covers str
 
 ## What to Test and Where
 
-| Location | Test type | Runner | Environment |
-|---|---|---|---|
-| `apps/web/src/**` | Unit: components, hooks, pure utils | Vitest | jsdom |
-| `apps/web-e2e/src/**` | e2e: routes, navigation, flows | Playwright | Chromium |
-| `apps/cli/src/commands/**` | Unit: pure handler functions | Vitest | node |
-| `packages/shared-types/src/**` | Unit: schema validation, pure transforms | Vitest | node |
+| Location                       | Test type                                | Runner     | Environment |
+| ------------------------------ | ---------------------------------------- | ---------- | ----------- |
+| `apps/web/src/**`              | Unit: components, hooks, pure utils      | Vitest     | jsdom       |
+| `apps/web-e2e/src/**`          | e2e: routes, navigation, flows           | Playwright | Chromium    |
+| `apps/cli/src/commands/**`     | Unit: pure handler functions             | Vitest     | node        |
+| `packages/shared-types/src/**` | Unit: schema validation, pure transforms | Vitest     | node        |
 
 ## Coverage Targets
 
-| Threshold | Meaning |
-|---|---|
-| 70% | CI gate — PRs fail if below |
-| 80% | Quality target — aim for this; `testing-review` skill flags gaps |
+| Threshold | Meaning                                                          |
+| --------- | ---------------------------------------------------------------- |
+| 70%       | CI gate — PRs fail if below                                      |
+| 80%       | Quality target — aim for this; `testing-review` skill flags gaps |
 
 ## Test Naming Convention
 
@@ -38,11 +38,13 @@ it('navigates to /about when About link is clicked', ...)
 ## When to Use Playwright vs Vitest
 
 Use **Playwright** for:
+
 - Full page renders and navigation
 - Routes that require a built Astro/Vite output
 - Flows that span multiple pages
 
 Use **Vitest** for:
+
 - Component rendering and interaction (jsdom is fast)
 - Pure function logic
 - Error and boundary cases that are awkward to trigger in a browser

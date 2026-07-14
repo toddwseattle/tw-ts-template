@@ -5,12 +5,12 @@ when collaborating with AI coding assistants.
 
 ## Guides
 
-| Guide | What it covers |
-|---|---|
-| [Getting Started](getting-started.md) | Clone, rename the `@tmpl` scope, install, verify |
-| [Story Creation](story-creation.md) | Writing story specs before writing code |
+| Guide                                     | What it covers                                      |
+| ----------------------------------------- | --------------------------------------------------- |
+| [Getting Started](getting-started.md)     | Clone, rename the `@tmpl` scope, install, verify    |
+| [Story Creation](story-creation.md)       | Writing story specs before writing code             |
 | [Agent Directories](agent-directories.md) | How CLAUDE.md, AGENTS.md, skills, and agents relate |
-| [Skills Guide](skills-guide.md) | All 9 skills — when and how to invoke each one |
+| [Skills Guide](skills-guide.md)           | All 9 skills — when and how to invoke each one      |
 
 ## Quick orientation
 

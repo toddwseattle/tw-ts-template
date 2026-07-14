@@ -10,17 +10,18 @@ Creates a new package in `packages/<name>/` and wires it into the workspace.
 
 ## Package types
 
-| Type | Vitest env | Node built-ins | Use for |
-|---|---|---|---|
-| `universal` | `node` | ❌ (ESLint blocks) | Types, schemas, pure utils — browser + Node safe |
-| `node-only` | `node` | ✅ allowed | Server utilities, DB clients, file I/O |
-| `browser-only` | `jsdom` | ❌ (ESLint blocks) | React component libraries, DOM utilities |
+| Type           | Vitest env | Node built-ins     | Use for                                          |
+| -------------- | ---------- | ------------------ | ------------------------------------------------ |
+| `universal`    | `node`     | ❌ (ESLint blocks) | Types, schemas, pure utils — browser + Node safe |
+| `node-only`    | `node`     | ✅ allowed         | Server utilities, DB clients, file I/O           |
+| `browser-only` | `jsdom`    | ❌ (ESLint blocks) | React component libraries, DOM utilities         |
 
 ## Steps
 
 ### 1. Gather inputs
 
 Ask if not provided:
+
 - Package name (kebab-case, becomes `@tmpl/<name>`)
 - Package type: `universal`, `node-only`, or `browser-only`
 - Does it need Zod? (default: no, unless it's a types/schema package)
@@ -64,7 +65,7 @@ Add `"@types/node": "^22.0.0"` to `devDependencies` if `node-only`.
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "lib": ["ESNext"],
-    "types": [],          // Add "node" if node-only
+    "types": [], // Add "node" if node-only
     "outDir": "dist",
     "declaration": true,
     "declarationDir": "dist"
@@ -95,7 +96,7 @@ export default defineConfig({
   },
   test: {
     globals: true,
-    environment: 'node',   // or 'jsdom' for browser-only
+    environment: 'node', // or 'jsdom' for browser-only
     coverage: {
       provider: 'v8',
       thresholds: { statements: 70, branches: 70, functions: 70, lines: 70 },
@@ -107,6 +108,7 @@ export default defineConfig({
 ### 6. Write stub source files
 
 `packages/<name>/src/index.ts`:
+
 ```ts
 export * from './lib/<name>';
 ```
@@ -116,6 +118,7 @@ export * from './lib/<name>';
 ### 7. Add path alias to `tsconfig.base.json`
 
 Open `tsconfig.base.json` and add to `compilerOptions.paths`:
+
 ```json
 "@tmpl/<name>": ["./packages/<name>/src/index.ts"],
 "@tmpl/<name>/*": ["./packages/<name>/src/*"]
@@ -125,6 +128,7 @@ Open `tsconfig.base.json` and add to `compilerOptions.paths`:
 
 For `node-only` packages, add an override to `eslint.config.cjs` that **allows** Node imports
 in `packages/<name>/**` by adding an exception before the shared `no-restricted-imports` block:
+
 ```js
 { files: ['packages/<name>/**/*.ts'], rules: { 'no-restricted-imports': 'off' } }
 ```
@@ -147,10 +151,12 @@ pnpm will automatically link the new package because it matches `packages/*` in
 Type: <type> | Vitest env: <env> | Node built-ins: <yes/no>
 
 ## Rules
+
 - <list key invariants, what callers can rely on>
 - <list what this package must never do — e.g. "never import Node built-ins">
 
 ## Commands
+
 - `pnpm --filter <name> test` — run tests
 - `pnpm --filter <name> build` — build to dist/
 - `pnpm --filter <name> typecheck` — type-check

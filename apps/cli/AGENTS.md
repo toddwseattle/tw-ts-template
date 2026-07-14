@@ -24,6 +24,7 @@ pnpm --filter cli typecheck # tsc --noEmit
 ## Evolving to a Backend
 
 When adding HTTP (Express, Hono, etc.):
+
 1. Add a `src/server.ts` entry point
 2. Update `vite.config.ts` lib entry (or add a second entry)
 3. Create `apps/api/` as a new workspace if backend and CLI diverge significantly

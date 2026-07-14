@@ -24,6 +24,7 @@ src/
 ## Evolving to a Backend
 
 When the CLI grows into a backend (Express, Hono, etc.):
+
 - Keep CLI commands thin — delegate to service modules in `src/services/`
 - Add a `src/server.ts` entry point for HTTP
 - Update `vite.config.ts` build entry if needed

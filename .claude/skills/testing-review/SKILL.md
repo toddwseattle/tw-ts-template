@@ -9,6 +9,7 @@ argument-hint: 'Optional: scope path or focus, e.g. "packages/shared-types" or "
 ## Required References
 
 Read before reviewing tests:
+
 - `.github/test-instructions.md` — Vitest and Playwright patterns for this repo
 
 ## Commands
@@ -32,12 +33,14 @@ npx madge --extensions ts,tsx --circular apps/web/src/
 ### 1. Establish baseline
 
 Run `pnpm -r test:coverage`. Compare each package against:
+
 - **70%** — CI gate (must not drop below)
 - **80%** — quality target
 
 ### 2. Rank hotspots
 
 Priority order:
+
 1. Branch coverage below 70% — missing error/edge-case paths
 2. Functions below 80% — untested public API surface
 3. Files >200 lines with low coverage
@@ -47,6 +50,7 @@ Priority order:
 ### 3. Audit test quality
 
 For each hotspot, check:
+
 - Error paths: empty input, null/undefined, rejected promises
 - Boundary values: empty array, single item, max items
 - For React components: loading, error, empty states; keyboard interactions
@@ -57,11 +61,13 @@ For each hotspot, check:
 Report findings: `high` / `medium` / `low` severity.
 
 For each finding:
+
 - File path and current coverage %
 - Specific missing cases
 - Recommended test additions
 
 After findings:
+
 - Coverage summary vs. 70% gate and 80% target
 - Commands run and pass/fail
 - Implementation plan for highest-value additions

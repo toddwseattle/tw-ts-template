@@ -49,6 +49,7 @@ describe('MyComponent', () => {
 ```
 
 Setup file (`src/test/setup.ts`):
+
 ```ts
 import '@testing-library/jest-dom';
 ```
@@ -87,6 +88,7 @@ describe('processData', () => {
 Run: `pnpm --filter <package> test:coverage`
 
 Thresholds (all packages):
+
 - statements: 70% (CI gate)
 - branches: 70%
 - functions: 70%

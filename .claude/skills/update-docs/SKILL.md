@@ -51,6 +51,7 @@ argument-hint: 'Optional: scope ("agent-docs", "README", "skills") or a specific
 ## Procedure
 
 1. List current workspace layout:
+
    ```bash
    ls apps/ packages/
    ls .claude/agents/ .claude/skills/

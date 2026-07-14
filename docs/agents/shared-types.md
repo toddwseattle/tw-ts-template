@@ -31,6 +31,7 @@ Use when adding types, schemas, or pure utilities to `packages/shared-types/`.
 
 Changing a type in `shared-types` affects all consumers (`apps/web`, `apps/cli`).
 After a type change:
+
 1. `pnpm --filter shared-types build`
 2. `pnpm run typecheck` (catches all breakages)
 3. Fix consumers before opening a PR.

@@ -63,15 +63,15 @@ pnpm verify
 
 ### Workspace-wide
 
-| Command | What it does |
-|---|---|
-| `pnpm dev` | Start web SPA dev server |
-| `pnpm build` | Build all packages (shared-types → web, cli) |
-| `pnpm test` | Run all Vitest tests in parallel |
-| `pnpm typecheck` | Type-check all packages |
-| `pnpm verify` | typecheck + build + test (CI gate) |
-| `pnpm lint` | ESLint all packages |
-| `pnpm lint:format` | Prettier format everything |
+| Command            | What it does                                 |
+| ------------------ | -------------------------------------------- |
+| `pnpm dev`         | Start web SPA dev server                     |
+| `pnpm build`       | Build all packages (shared-types → web, cli) |
+| `pnpm test`        | Run all Vitest tests in parallel             |
+| `pnpm typecheck`   | Type-check all packages                      |
+| `pnpm verify`      | typecheck + build + test (CI gate)           |
+| `pnpm lint`        | ESLint all packages                          |
+| `pnpm lint:format` | Prettier format everything                   |
 
 ### Per-package
 
@@ -108,11 +108,11 @@ The root `build` script enforces this sequence. When adding new packages, run th
 
 ### Vitest environments
 
-| Package | Environment | Reason |
-|---|---|---|
-| `apps/web` | `jsdom` | React components need DOM |
-| `apps/cli` | `node` | CLI app — native Node APIs |
-| `packages/shared-types` | `node` | Pure TS — no DOM needed |
+| Package                 | Environment | Reason                     |
+| ----------------------- | ----------- | -------------------------- |
+| `apps/web`              | `jsdom`     | React components need DOM  |
+| `apps/cli`              | `node`      | CLI app — native Node APIs |
+| `packages/shared-types` | `node`      | Pure TS — no DOM needed    |
 
 ### Coverage thresholds
 
@@ -126,18 +126,22 @@ The root `build` script enforces this sequence. When adding new packages, run th
 ### New shared library
 
 Use the `add-library` skill in Claude Code:
+
 ```
 > Use the add-library skill to create a shared-utils package (universal type)
 ```
+
 This scaffolds `packages/shared-utils/`, wires the path alias in `tsconfig.base.json`,
 and registers the ESLint scope rules.
 
 ### Astro site
 
 Use the `add-astro-app` skill:
+
 ```
 > Use the add-astro-app skill to add a marketing-site app
 ```
+
 This creates `apps/marketing-site/` (Astro 5 + React + Tailwind) and
 `apps/marketing-site-e2e/` (Playwright) as a matched pair.
 
@@ -153,31 +157,31 @@ or create a separate `apps/api/` workspace. File an ADR in `docs/agent/decisions
 
 This template is designed for AI-assisted development. See:
 
-| Document | Purpose |
-|---|---|
-| `CLAUDE.md` | Claude Code commands, architecture, skill index |
-| `AGENTS.md` | Cross-agent rules, stack table, hard constraints |
-| `.github/copilot-instructions.md` | Authoritative coding standards (all AI systems) |
-| `.github/test-instructions.md` | Vitest and Playwright patterns |
-| `docs/agent/architecture.md` | Dependency rules and workspace layout |
-| `docs/agent/testing.md` | Test strategy and coverage targets |
-| `docs/agent/decisions/` | Architectural Decision Records (ADRs) |
-| `docs/agent/stories/` | Story specs for spec-driven development |
-| `docs/using-template/` | How to use this template effectively |
+| Document                          | Purpose                                          |
+| --------------------------------- | ------------------------------------------------ |
+| `CLAUDE.md`                       | Claude Code commands, architecture, skill index  |
+| `AGENTS.md`                       | Cross-agent rules, stack table, hard constraints |
+| `.github/copilot-instructions.md` | Authoritative coding standards (all AI systems)  |
+| `.github/test-instructions.md`    | Vitest and Playwright patterns                   |
+| `docs/agent/architecture.md`      | Dependency rules and workspace layout            |
+| `docs/agent/testing.md`           | Test strategy and coverage targets               |
+| `docs/agent/decisions/`           | Architectural Decision Records (ADRs)            |
+| `docs/agent/stories/`             | Story specs for spec-driven development          |
+| `docs/using-template/`            | How to use this template effectively             |
 
 ### Skills (`.claude/skills/`)
 
-| Skill | Invoke when |
-|---|---|
-| `add-library` | Adding a new shared package |
-| `add-astro-app` | Adding an Astro site |
-| `commit-code` | Committing with conventional messages |
-| `verify-repo` | Full pre-PR verification |
-| `testing-review` | Auditing test coverage |
-| `update-docs` | Keeping docs in sync after changes |
-| `cleanup-hotspots` | Refactoring with madge + jscpd |
-| `playwright-cli` | Writing or debugging Playwright tests |
-| `link-workspace-packages` | Wiring pnpm workspace dependencies |
+| Skill                     | Invoke when                           |
+| ------------------------- | ------------------------------------- |
+| `add-library`             | Adding a new shared package           |
+| `add-astro-app`           | Adding an Astro site                  |
+| `commit-code`             | Committing with conventional messages |
+| `verify-repo`             | Full pre-PR verification              |
+| `testing-review`          | Auditing test coverage                |
+| `update-docs`             | Keeping docs in sync after changes    |
+| `cleanup-hotspots`        | Refactoring with madge + jscpd        |
+| `playwright-cli`          | Writing or debugging Playwright tests |
+| `link-workspace-packages` | Wiring pnpm workspace dependencies    |
 
 ---
 

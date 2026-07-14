@@ -22,6 +22,7 @@ argument-hint: 'Required: consumer and provider. Example: "web needs shared-util
 ### 1. Add the workspace dependency
 
 From the repo root:
+
 ```bash
 pnpm --filter <consumer-name> add @tmpl/<provider-name>@workspace:*
 ```
@@ -29,16 +30,19 @@ pnpm --filter <consumer-name> add @tmpl/<provider-name>@workspace:*
 This updates the consumer's `package.json` and runs `pnpm install`.
 
 Manual alternative — add to consumer's `package.json`:
+
 ```json
 "dependencies": {
   "@tmpl/<provider-name>": "workspace:*"
 }
 ```
+
 Then: `pnpm install`
 
 ### 2. Verify the path alias exists in `tsconfig.base.json`
 
 Open `tsconfig.base.json` and confirm:
+
 ```json
 "@tmpl/<provider-name>": ["./packages/<provider-name>/src/index.ts"]
 ```
@@ -48,11 +52,13 @@ If missing, add it (this is normally done by the `add-library` skill).
 ### 3. Verify the import works
 
 In the consumer, add a test import:
+
 ```ts
 import { SomeType } from '@tmpl/<provider-name>';
 ```
 
 Run:
+
 ```bash
 pnpm --filter <consumer-name> typecheck
 ```
@@ -61,16 +67,17 @@ pnpm --filter <consumer-name> typecheck
 
 If the root `build` script doesn't already build the provider before the consumer,
 update `package.json` scripts:
+
 ```json
 "build": "pnpm --filter shared-types build && pnpm --filter shared-utils build && pnpm --filter web build && pnpm --filter cli build"
 ```
 
 ## Common Errors
 
-| Error | Fix |
-|---|---|
-| `Cannot find module '@tmpl/...'` | Run `pnpm install`; check path alias in `tsconfig.base.json` |
-| `TS2307: Cannot find module` | Path alias missing from `tsconfig.base.json` |
+| Error                              | Fix                                                               |
+| ---------------------------------- | ----------------------------------------------------------------- |
+| `Cannot find module '@tmpl/...'`   | Run `pnpm install`; check path alias in `tsconfig.base.json`      |
+| `TS2307: Cannot find module`       | Path alias missing from `tsconfig.base.json`                      |
 | `ERR_PNPM_WORKSPACE_PKG_NOT_FOUND` | Provider `package.json` `name` field doesn't match `@tmpl/<name>` |
 
 ## Done Criteria

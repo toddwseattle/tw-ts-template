@@ -22,14 +22,14 @@ grep -r '@tmpl' --include='*.json' --include='*.ts' --include='*.md' -l
 
 Files to edit:
 
-| File | What to change |
-|---|---|
-| `tsconfig.base.json` | `paths` keys: `"@tmpl/shared-types"` → `"@myapp/shared-types"` |
-| `packages/shared-types/package.json` | `"name": "@tmpl/shared-types"` |
-| `apps/web/package.json` | `dependencies: { "@tmpl/shared-types": ... }` |
-| `apps/cli/package.json` | `dependencies: { "@tmpl/shared-types": ... }` |
-| `apps/cli/vite.config.ts` | `external` function: `!id.startsWith('@tmpl')` check |
-| `eslint.config.cjs` | `no-restricted-imports` allowlist comment (if present) |
+| File                                 | What to change                                                 |
+| ------------------------------------ | -------------------------------------------------------------- |
+| `tsconfig.base.json`                 | `paths` keys: `"@tmpl/shared-types"` → `"@myapp/shared-types"` |
+| `packages/shared-types/package.json` | `"name": "@tmpl/shared-types"`                                 |
+| `apps/web/package.json`              | `dependencies: { "@tmpl/shared-types": ... }`                  |
+| `apps/cli/package.json`              | `dependencies: { "@tmpl/shared-types": ... }`                  |
+| `apps/cli/vite.config.ts`            | `external` function: `!id.startsWith('@tmpl')` check           |
+| `eslint.config.cjs`                  | `no-restricted-imports` allowlist comment (if present)         |
 
 After editing, run `pnpm install` to regenerate the lockfile with the new package names.
 
@@ -53,6 +53,7 @@ pnpm verify
 ```
 
 This runs in order:
+
 1. `pnpm typecheck` — TypeScript across all packages
 2. `pnpm build` — shared-types → web, cli
 3. `pnpm test` — all Vitest suites in parallel

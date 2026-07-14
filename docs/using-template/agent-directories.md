@@ -41,10 +41,11 @@ It delegates depth to `AGENTS.md` and `.github/copilot-instructions.md`.
 
 `AGENTS.md` is the authoritative brief for AI agents that don't use Claude Code
 (GitHub Copilot, OpenAI Codex, custom agents). It duplicates less than you'd expect:
-it focuses on *workflow* and *hard rules* rather than code patterns (those live in
+it focuses on _workflow_ and _hard rules_ rather than code patterns (those live in
 `copilot-instructions.md`).
 
 Contents:
+
 - Full stack table (tools, versions, purposes)
 - Hard constraints (the "always/never" rules)
 - Sub-agent scope table
@@ -52,7 +53,7 @@ Contents:
 
 ### `.github/copilot-instructions.md` — Coding standards (authoritative)
 
-This is the single source of truth for *how code is written* across all AI systems.
+This is the single source of truth for _how code is written_ across all AI systems.
 It is read by GitHub Copilot automatically; Claude Code and other agents reference it
 via CLAUDE.md. Contents:
 
@@ -100,6 +101,7 @@ agent files during feature work — an agent working on the CLI reads `apps/cli/
 one working on shared types reads `packages/shared-types/AGENTS.md`.
 
 They contain:
+
 - The package's Vitest environment and build type
 - Rules specific to this package (e.g. "no Node built-ins" for shared-types)
 - Available commands for this package
@@ -122,6 +124,7 @@ stub files small and the real content in a single place that both human and agen
 ```
 
 To spawn a sub-agent from Claude Code:
+
 ```
 > Use the web-feature agent to add a dark mode toggle
 ```
@@ -138,13 +141,13 @@ See [skills-guide.md](skills-guide.md) for full details on each skill.
 
 ## When to update the stack
 
-| Change | Files to update |
-|---|---|
-| Add a new package | `CLAUDE.md` architecture, `AGENTS.md` stack table, `docs/agent/architecture.md`, root `build` script |
-| Add a new skill | `CLAUDE.md` skills table, `AGENTS.md` skills section |
-| Change a coding convention | `.github/copilot-instructions.md` first, then reference sites |
-| Add a significant architectural decision | `docs/agent/decisions/<next-number>-<slug>.md` |
-| Change directory structure | Per-package `AGENTS.md`, `docs/agent/architecture.md`, `CLAUDE.md` tree |
+| Change                                   | Files to update                                                                                      |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Add a new package                        | `CLAUDE.md` architecture, `AGENTS.md` stack table, `docs/agent/architecture.md`, root `build` script |
+| Add a new skill                          | `CLAUDE.md` skills table, `AGENTS.md` skills section                                                 |
+| Change a coding convention               | `.github/copilot-instructions.md` first, then reference sites                                        |
+| Add a significant architectural decision | `docs/agent/decisions/<next-number>-<slug>.md`                                                       |
+| Change directory structure               | Per-package `AGENTS.md`, `docs/agent/architecture.md`, `CLAUDE.md` tree                              |
 
 The `update-docs` skill walks this checklist automatically — invoke it after any
 significant structural change.

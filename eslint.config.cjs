@@ -43,10 +43,12 @@ module.exports = [
   },
 
   // React rules for apps/web
-  ...compat.extends('plugin:react/recommended', 'plugin:jsx-a11y/recommended').map((c) => ({
-    ...c,
-    files: ['apps/web/**/*.{ts,tsx}'],
-  })),
+  ...compat
+    .extends('plugin:react/recommended', 'plugin:jsx-a11y/recommended')
+    .map((c) => ({
+      ...c,
+      files: ['apps/web/**/*.{ts,tsx}'],
+    })),
   {
     files: ['apps/web/**/*.{ts,tsx}'],
     settings: { react: { version: 'detect' } },
@@ -56,9 +58,18 @@ module.exports = [
     },
   },
 
-  // Shared packages: no Node built-ins (must run in browser AND Node)
+  // CJS config files must use require()
   {
-    files: ['packages/**/*.{ts,tsx}'],
+    files: ['*.cjs'],
+    rules: {
+      '@typescript-eslint/no-require-imports': 'off',
+    },
+  },
+
+  // Shared packages source: no Node built-ins (must run in browser AND Node)
+  // Excludes *.config.ts — those run in Node and may use Node built-ins
+  {
+    files: ['packages/**/src/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -66,10 +77,31 @@ module.exports = [
           patterns: [
             {
               group: [
-                'fs', 'fs/*', 'path', 'os', 'child_process', 'net', 'crypto',
-                'http', 'https', 'stream', 'buffer', 'readline', 'worker_threads',
-                'cluster', 'dgram', 'dns', 'tls', 'zlib', 'vm', 'assert',
-                'perf_hooks', 'async_hooks', 'inspector', 'v8', 'module',
+                'fs',
+                'fs/*',
+                'path',
+                'os',
+                'child_process',
+                'net',
+                'crypto',
+                'http',
+                'https',
+                'stream',
+                'buffer',
+                'readline',
+                'worker_threads',
+                'cluster',
+                'dgram',
+                'dns',
+                'tls',
+                'zlib',
+                'vm',
+                'assert',
+                'perf_hooks',
+                'async_hooks',
+                'inspector',
+                'v8',
+                'module',
                 'node:*',
               ],
               message:

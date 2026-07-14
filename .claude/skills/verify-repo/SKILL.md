@@ -46,6 +46,7 @@ pnpm -r test
 ## Reporting
 
 Summarize:
+
 - Command run and exit code
 - Which packages passed / failed
 - Specific error if failed (file + line)

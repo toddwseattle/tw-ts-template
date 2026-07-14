@@ -24,19 +24,24 @@ Each story has five sections:
 # Story: <Title>
 
 ## Context
+
 Why this exists — the problem being solved or the product goal.
 
 ## Acceptance Criteria
+
 - [ ] Given <precondition>, when <action>, then <result>
 - [ ] Given ..., when ..., then ...
 
 ## Out of scope
+
 What this story explicitly does NOT cover (prevents scope creep).
 
 ## Technical notes
+
 Architecture constraints, package boundaries, patterns to follow.
 
 ## Done criteria
+
 What "done" means across all layers (tests, types, docs).
 ```
 
@@ -80,6 +85,7 @@ This section bridges product requirements and implementation constraints:
 
 ```markdown
 ## Technical notes
+
 - Auth token storage: use `sessionStorage`, not `localStorage` (compliance requirement)
 - Error messages: use `packages/shared-types` `AuthError` type
 - Tests: unit test the `validateCredentials` service function directly; e2e test the
@@ -93,6 +99,7 @@ Done criteria are the final checklist before the story is merged:
 
 ```markdown
 ## Done criteria
+
 - [ ] All ACs have passing tests (unit or e2e)
 - [ ] `pnpm verify` passes clean
 - [ ] Types in `shared-types` are updated if new shapes were added
@@ -109,22 +116,27 @@ The `verify-repo` skill runs this checklist automatically.
 # Story: Greet command
 
 ## Context
+
 The CLI needs a demo command to prove the build and test pipeline works end-to-end.
 
 ## Acceptance Criteria
+
 - [ ] Given the CLI is built, when `node dist/main.js hello`, then it prints "Hello, world!"
 - [ ] Given the CLI is built, when `node dist/main.js hello Alice`, then it prints "Hello, Alice!"
 - [ ] Given `--help` is passed, then usage info is shown
 
 ## Out of scope
+
 Localization, persistent greeting history, API calls.
 
 ## Technical notes
+
 - Command lives in `apps/cli/src/commands/hello.ts`
 - Export a pure `greet(name: string): string` function for unit testing
 - The yargs `CommandModule` handler calls `greet()` and `console.log()`s the result
 
 ## Done criteria
+
 - [ ] `greet()` unit tests pass
 - [ ] `pnpm --filter cli build && node apps/cli/dist/main.js hello Alice` works
 - [ ] `pnpm verify` passes

@@ -16,11 +16,11 @@ packages/
 
 ## Dependency Rules
 
-| Consumer | Can import from | Cannot import from |
-|---|---|---|
-| `apps/web` | `packages/shared-types` | `apps/cli`, Node built-ins |
-| `apps/cli` | `packages/shared-types` | `apps/web` |
-| `packages/shared-types` | `zod` only | Node built-ins, other apps/packages |
+| Consumer                | Can import from         | Cannot import from                  |
+| ----------------------- | ----------------------- | ----------------------------------- |
+| `apps/web`              | `packages/shared-types` | `apps/cli`, Node built-ins          |
+| `apps/cli`              | `packages/shared-types` | `apps/web`                          |
+| `packages/shared-types` | `zod` only              | Node built-ins, other apps/packages |
 
 `apps/web` and `apps/cli` are siblings — they do not import from each other.
 All shared logic that both need must live in `packages/`.
@@ -44,6 +44,7 @@ The root `pnpm run build` script enforces this sequence.
 ## Renaming the `@tmpl` Scope
 
 Replace all occurrences of `@tmpl` with your project scope:
+
 - `tsconfig.base.json` → `paths`
 - `packages/shared-types/package.json` → `name`
 - `apps/web/package.json` and `apps/cli/package.json` → `dependencies`
@@ -52,6 +53,6 @@ Replace all occurrences of `@tmpl` with your project scope:
 
 ## ADRs
 
-| # | Title | Status |
-|---|---|---|
+| #    | Title                                    | Status   |
+| ---- | ---------------------------------------- | -------- |
 | 0001 | Template structure and toolchain choices | Accepted |
