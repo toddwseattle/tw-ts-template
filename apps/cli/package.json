@@ -14,13 +14,13 @@
   },
   "dependencies": {
     "@tmpl/shared-types": "workspace:*",
-    "yargs": "^17.7.2"
+    "yargs": "^18.0.0"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
+    "@types/node": "^24.13.3",
     "@types/yargs": "^17.0.35",
-    "@vitest/coverage-v8": "^4.1.1",
-    "vite": "^8.0.2",
-    "vitest": "^4.1.1"
+    "@vitest/coverage-v8": "^4.1.10",
+    "vite": "^8.1.4",
+    "vitest": "^4.1.10"
   }
 }

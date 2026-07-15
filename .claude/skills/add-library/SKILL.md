@@ -48,15 +48,15 @@ mkdir -p packages/<name>/src/lib
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@vitest/coverage-v8": "^4.1.1",
-    "vite": "^8.0.2",
-    "vitest": "^4.1.1"
+    "@vitest/coverage-v8": "^4.1.10",
+    "vite": "^8.1.4",
+    "vitest": "^4.1.10"
   }
 }
 ```
 
-Add `"zod": "^3.25.0"` to `dependencies` if Zod requested.
-Add `"@types/node": "^22.0.0"` to `devDependencies` if `node-only`.
+Add `"zod": "^4.4.3"` to `dependencies` if Zod requested.
+Add `"@types/node": "^24.13.3"` to `devDependencies` if `node-only` (match the root `engines.node` major).
 
 ### 4. Write `packages/<name>/tsconfig.json`
 
