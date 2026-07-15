@@ -12,16 +12,21 @@ and each workspace `package.json`.
 | Layer           | Technology                                      |
 | --------------- | ----------------------------------------------- |
 | Package manager | pnpm 11 (workspaces)                            |
-| Language        | TypeScript 5.9, strict: true                    |
+| Language        | TypeScript 6.0, strict: true                    |
 | SPA build       | Vite 8                                          |
 | SPA framework   | React 19, Tailwind CSS 4                        |
 | Node build      | Vite 8 (lib/ESM mode)                           |
-| CLI framework   | yargs                                           |
+| CLI framework   | yargs 18                                        |
+| Shared schemas  | Zod 4                                           |
 | Test runner     | Vitest 4 (jsdom for web, node for cli/packages) |
 | e2e             | Playwright                                      |
 | Lint            | ESLint 9 flat config + simple-import-sort       |
 | Format          | Prettier 3                                      |
 | Pre-commit      | Husky 9 + lint-staged                           |
+
+> TypeScript is held below 6.1 and ESLint is held on 9.x — both are peer-dependency
+> ceilings from `typescript-eslint` and the ESLint plugin set, not oversights. See
+> `docs/agent/decisions/0002-dependency-version-ceilings.md` before bumping either.
 
 ---
 

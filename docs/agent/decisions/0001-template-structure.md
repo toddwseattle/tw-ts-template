@@ -20,7 +20,8 @@ Needed a reusable TypeScript monorepo template supporting:
 - `workspace:*` protocol for linking internal packages
 - No NX: simpler for small-to-medium repos; add NX if task caching becomes a bottleneck
 
-**TypeScript 5.9 `strict: true`** everywhere.
+**TypeScript 6.0 `strict: true`** everywhere (see [ADR 0002](0002-dependency-version-ceilings.md)
+for why it's held below 6.1).
 
 - `packages/` tsconfigs omit `@types/node` to enforce browser+Node safety
 - Root `tsconfig.base.json` holds path aliases; each package extends it

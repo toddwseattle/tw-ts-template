@@ -56,3 +56,4 @@ Replace all occurrences of `@tmpl` with your project scope:
 | #    | Title                                    | Status   |
 | ---- | ---------------------------------------- | -------- |
 | 0001 | Template structure and toolchain choices | Accepted |
+| 0002 | Dependency version ceilings              | Accepted |

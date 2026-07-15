@@ -14,13 +14,20 @@ Playwright e2e. Uses ESLint 9 flat config, Prettier, and Husky + lint-staged.
 | Layer           | Technology                          |
 | --------------- | ----------------------------------- |
 | Package manager | pnpm 11 (workspaces)                |
-| Language        | TypeScript 5.9, strict: true        |
+| Language        | TypeScript 6.0, strict: true        |
 | SPA             | Vite 8, React 19, Tailwind CSS 4    |
-| Node/CLI        | Vite 8 lib mode, yargs              |
+| Node/CLI        | Vite 8 lib mode, yargs 18           |
+| Shared schemas  | Zod 4                               |
 | Test            | Vitest 4 (jsdom / node per package) |
 | e2e             | Playwright                          |
 | Lint            | ESLint 9 flat config                |
 | Formatter       | Prettier 3                          |
+
+> **Version ceilings:** TypeScript is held below 6.1 (`typescript-eslint` peer dep)
+> and ESLint is held on the 9.x line (`eslint-plugin-react`/`jsx-a11y`/`import` peer
+> deps). `pnpm outdated` will show newer majors available for these — do not bump
+> without re-checking the peer ranges. Details:
+> [`docs/agent/decisions/0002-dependency-version-ceilings.md`](docs/agent/decisions/0002-dependency-version-ceilings.md).
 
 ## Workspace Layout
 
@@ -79,4 +86,4 @@ Use the skills:
 | ---------------------------- | ----------------------------------------------- |
 | `docs/agent/architecture.md` | System layout, dependency rules, team ownership |
 | `docs/agent/testing.md`      | What to test, Vitest + Playwright patterns      |
-| `docs/agent/decisions/`      | ADR index                                       |
+| `docs/agent/decisions/`      | ADR index (toolchain choices, version ceilings) |
