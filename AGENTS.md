@@ -10,7 +10,7 @@ have a short `AGENTS.md`; read it before changing files there.
 ## Commands
 
 ```bash
-pnpm verify                        # The CI gate: lint, typecheck, build, all unit and smoke tests
+pnpm verify                        # Lint, typecheck, build, coverage, smoke and hook tests
 pnpm dev                           # Web app at http://localhost:5173
 pnpm lint:fix                      # Fix lint and formatting in code
 pnpm --filter <name> test          # One package; also typecheck, test:coverage
@@ -20,8 +20,9 @@ pnpm --filter web-e2e e2e          # Playwright; starts the dev server itself
 
 ## Done means
 
-`pnpm verify` passes. If you changed what a user sees in the web app, the e2e suite passes
-too. If the work has a story, every acceptance criterion has a passing proof.
+`pnpm verify` passes. CI also runs two slower suites: run `pnpm --filter web-e2e e2e` if you
+changed what a user sees in the web app, and `pnpm test:scripts` if you changed `scripts/` or
+shared configuration. If the work has a story, every acceptance criterion has a passing proof.
 Report the commands you ran and their results.
 
 ## Boundaries
@@ -39,6 +40,7 @@ Report the commands you ran and their results.
 - **Don't bump TypeScript to 6.1+ or ESLint to 10+.** Plugin peer ranges cap both, even
   though `pnpm outdated` offers them. See
   [ADR 0002](docs/agent/decisions/0002-dependency-version-ceilings.md).
+- After a dependency change, pnpm refuses to run scripts until you run `pnpm install`.
 - Packages have no build step. They export TypeScript source, and each app bundles it.
 - `apps/cli` bundles workspace packages and their dependencies. Only Node built-ins and the
   CLI's own `dependencies` are resolved at runtime.

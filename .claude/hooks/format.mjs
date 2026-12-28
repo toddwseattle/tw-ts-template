@@ -1,14 +1,14 @@
 // PostToolUse (Edit, Write): formats the file Claude just changed.
 // Never blocks: a file that can't be formatted yet is caught later by lint.
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, realpath, writeFile } from 'node:fs/promises';
 import { isAbsolute, join, relative } from 'node:path';
 import { json } from 'node:stream/consumers';
 
-const root = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
-
 try {
   const { tool_input: input } = await json(process.stdin);
-  const file = input.file_path;
+  // Resolve symlinks so that "inside the project" means where the file really is
+  const root = await realpath(process.env.CLAUDE_PROJECT_DIR ?? process.cwd());
+  const file = await realpath(input.file_path);
   const path = relative(root, file);
   const outsideProject = path.startsWith('..') || isAbsolute(path);
 
