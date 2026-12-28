@@ -19,7 +19,7 @@ Use the cheapest level that would really fail if the behavior broke.
 ## Rules for this repo
 
 - Vitest globals are on: don't import `describe`, `it`, `expect` or `vi`.
-- `apps/web` runs in jsdom; everything else runs in Node.
+- `apps/web`, Astro apps and `browser-only` packages run in jsdom; everything else runs in Node.
 - Never mock `@tmpl/*` packages. Use the real schema.
 - Mock at the service module or I/O boundary, not the HTTP layer.
 - Find elements by role, then label, then text. Use `data-testid` only when those can't work.
@@ -48,7 +48,7 @@ pnpm --filter web-e2e exec playwright install chromium   # First run on a new ma
 ```
 
 Playwright starts the dev server, or reuses one already on port 5173. To test a production
-build, run `pnpm --filter web preview` and set `PLAYWRIGHT_BASE_URL=http://localhost:4173`.
+build, run `pnpm --filter web build`, start `pnpm --filter web preview` and set `PLAYWRIGHT_BASE_URL=http://localhost:4173`.
 
 Wait on what the user would see (`await expect(locator).toBeVisible()`), never on a timer. If a
 test only passes on retry, find the race; a retry isn't a fix.

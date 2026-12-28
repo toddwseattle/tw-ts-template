@@ -1,7 +1,7 @@
 # AGENTS.md — tw-ts-template
 
-The one full brief for every coding agent. Each app and package has its own short
-`AGENTS.md`; read it before changing files there.
+The one full brief for every coding agent. Apps and packages with rules of their own
+have a short `AGENTS.md`; read it before changing files there.
 
 > **First use:** rename the `@tmpl` scope
 > ([how](docs/using-template/getting-started.md#2-rename-the-tmpl-scope)), then delete this
@@ -27,8 +27,8 @@ Report the commands you ran and their results.
 ## Boundaries
 
 - `apps/*` never import from each other. Shared code goes in `packages/`.
-- `packages/*` must run in the browser and Node, so no Node built-ins. ESLint enforces this.
-  The exception is a package created as `node-only`.
+- `packages/*` run in the browser and Node unless created as `node-only` or `browser-only`.
+  ESLint blocks Node built-ins in all but `node-only` packages.
 - Import shared code as `@tmpl/<name>`, never by a path into `packages/`, and declare it in
   the consumer: `pnpm --filter <app> add @tmpl/<name>@workspace:*`.
 - Loosening a `tsconfig`, or using `any` or `@ts-ignore`, needs an ADR in
@@ -39,7 +39,7 @@ Report the commands you ran and their results.
 - **Don't bump TypeScript to 6.1+ or ESLint to 10+.** Plugin peer ranges cap both, even
   though `pnpm outdated` offers them. See
   [ADR 0002](docs/agent/decisions/0002-dependency-version-ceilings.md).
-- Packages export their TypeScript source, so consumers see a change without a rebuild.
+- Packages have no build step. They export TypeScript source, and each app bundles it.
 - `apps/cli` bundles workspace packages and their dependencies. Only Node built-ins and the
   CLI's own `dependencies` are resolved at runtime.
 - Tests use Vitest globals; don't import `describe`, `it` or `expect`.

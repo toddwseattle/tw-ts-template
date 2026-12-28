@@ -63,7 +63,7 @@ pnpm verify
 | Command            | What it does                                              |
 | ------------------ | --------------------------------------------------------- |
 | `pnpm dev`         | Start web SPA dev server                                  |
-| `pnpm build`       | Build all packages (shared-types → web, cli)              |
+| `pnpm build`       | Build the apps                                            |
 | `pnpm test`        | Run all Vitest tests in parallel                          |
 | `pnpm typecheck`   | Type-check all packages                                   |
 | `pnpm verify`      | lint + typecheck + build + coverage + CLI smoke (CI gate) |
@@ -86,8 +86,8 @@ pnpm --filter web-e2e e2e:ui           # Playwright interactive UI
 
 ## Conventions
 
-- **Shared packages run in the browser and Node.** ESLint and TypeScript block Node built-ins in
-  `packages/`, except in packages created as `node-only`.
+- **Shared packages run in the browser and Node**, unless created as `node-only` or
+  `browser-only`. ESLint blocks Node built-ins in all but `node-only` packages.
 - **70% test coverage is enforced** in every package, and untested files count. Aim for 80%.
 - **TypeScript and ESLint are held back on purpose.** See
   [ADR 0002](docs/agent/decisions/0002-dependency-version-ceilings.md).

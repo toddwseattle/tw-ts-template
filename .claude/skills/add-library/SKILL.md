@@ -26,8 +26,14 @@ The script copies its configuration from `packages/shared-types`, so versions an
 settings match. It also adds the path alias to `tsconfig.base.json`, exempts `node-only`
 packages from the ESLint built-ins rule, and installs.
 
-For React components, also add `react` as a peer dependency, `@types/react` as a dev
-dependency, and `"jsx": "react-jsx"` to both of the package's tsconfigs.
+For React components, also run:
+
+```bash
+pnpm --filter <name> add --save-peer react
+pnpm --filter <name> add -D react @types/react @testing-library/react
+```
+
+Packages have no build step. They export TypeScript source, and each app bundles what it uses.
 
 ## 3. Connect it to an app
 

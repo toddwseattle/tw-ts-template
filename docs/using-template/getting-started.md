@@ -29,6 +29,7 @@ Files to edit:
 | `apps/web/package.json`              | `dependencies: { "@tmpl/shared-types": ... }`                  |
 | `apps/cli/package.json`              | `dependencies: { "@tmpl/shared-types": ... }`                  |
 | `*.ts` source files                  | `import ... from '@tmpl/shared-types'`                         |
+| `*.md` files                         | `@tmpl/...` in `AGENTS.md` files and skills                    |
 | `eslint.config.cjs`                  | `no-restricted-imports` allowlist comment (if present)         |
 
 After editing, run `pnpm install` to regenerate the lockfile with the new package names.
@@ -56,7 +57,7 @@ This runs in order:
 
 1. `pnpm lint` — ESLint, including Prettier formatting of code
 2. `pnpm typecheck` — TypeScript across all packages
-3. `pnpm build` — shared-types → web, cli
+3. `pnpm build` — the web app and CLI
 4. `pnpm test:coverage` — all Vitest suites, 70% coverage gate
 5. `pnpm test:smoke` — runs the built CLI
 

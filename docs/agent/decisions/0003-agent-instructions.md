@@ -37,4 +37,4 @@ seen the reasoning behind the change.
 - A rule changes in one file.
 - Before adding an instruction, ask whether a capable agent would get this wrong without it.
   When the answer becomes no, delete it.
-- A new app or package needs both an `AGENTS.md` and a one-line `CLAUDE.md`.
+- An app or package with rules of its own needs an `AGENTS.md` and a one-line `CLAUDE.md`.

@@ -16,6 +16,7 @@
     "lint:fix": "eslint . --fix",
     "lint:format": "prettier --write \"**/*.{js,jsx,ts,tsx,css,md,json}\"",
     "verify": "pnpm run lint && pnpm run typecheck && pnpm run build && pnpm run test:coverage && pnpm run test:smoke",
+    "test:scripts": "node --test scripts/add-library.test.mjs",
     "add-library": "node scripts/add-library.mjs",
     "prepare": "husky"
   },

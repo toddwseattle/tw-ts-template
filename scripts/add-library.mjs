@@ -64,14 +64,21 @@ const pkg = await readJson(`${template}/package.json`);
 const tsconfig = await readJson(`${template}/tsconfig.json`);
 const tsconfigTest = await readJson(`${template}/tsconfig.test.json`);
 const base = await readJson('tsconfig.base.json');
-let viteConfig = await read(`${template}/vite.config.ts`);
+let vitestConfig = await read(`${template}/vitest.config.ts`);
 let eslintConfig = await read('eslint.config.cjs');
 
 const scope = pkg.name.split('/')[0];
 const fullName = `${scope}/${name}`;
 
 pkg.name = fullName;
-if (!values.zod) delete pkg.dependencies;
+const zod = pkg.dependencies?.zod;
+if (values.zod && !zod) {
+  fail(
+    `${template} no longer depends on zod. Run this without --zod, then add zod yourself.`,
+  );
+}
+if (values.zod) pkg.dependencies = { zod };
+else delete pkg.dependencies;
 if (nodeOnly) {
   const cli = await readJson('apps/cli/package.json');
   pkg.devDependencies['@types/node'] = cli.devDependencies['@types/node'];
@@ -87,13 +94,15 @@ if (nodeOnly) {
 if (browserOnly) {
   const web = await readJson('apps/web/package.json');
   pkg.devDependencies.jsdom = web.devDependencies.jsdom;
-  tsconfig.compilerOptions.lib = ['DOM', 'DOM.Iterable', 'ESNext'];
-  tsconfigTest.compilerOptions.lib = ['DOM', 'DOM.Iterable', 'ESNext'];
-  viteConfig = replaceOnce(
-    viteConfig,
+  for (const { compilerOptions } of [tsconfig, tsconfigTest]) {
+    compilerOptions.lib = ['DOM', 'DOM.Iterable', 'ESNext'];
+    compilerOptions.jsx = 'react-jsx';
+  }
+  vitestConfig = replaceOnce(
+    vitestConfig,
     "environment: 'node'",
     "environment: 'jsdom'",
-    `${template}/vite.config.ts`,
+    `${template}/vitest.config.ts`,
   );
 }
 base.compilerOptions.paths[fullName] = [`./${dir}/src/index.ts`];
@@ -105,7 +114,7 @@ const fn = `${camel}Ready`;
 await write(`${dir}/package.json`, pkg);
 await write(`${dir}/tsconfig.json`, tsconfig);
 await write(`${dir}/tsconfig.test.json`, tsconfigTest);
-await write(`${dir}/vite.config.ts`, viteConfig);
+await write(`${dir}/vitest.config.ts`, vitestConfig);
 await write(`${dir}/src/index.ts`, `export * from './lib/${name}';`);
 await write(
   `${dir}/src/lib/${name}.ts`,
@@ -137,7 +146,9 @@ const install = spawnSync('pnpm', ['install', '--no-frozen-lockfile'], {
   stdio: 'inherit',
   shell: process.platform === 'win32',
 });
-if (install.status !== 0) fail(`Created ${dir}, but pnpm install failed`);
+if (install.status !== 0) {
+  fail(`Created ${dir}, but pnpm install failed. Fix the cause, then run pnpm install.`);
+}
 
 console.log(`\nCreated ${dir} as ${fullName} (${type}).
 Next: pnpm --filter <app> add ${fullName}@workspace:*`);
