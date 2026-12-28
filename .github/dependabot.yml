@@ -23,3 +23,11 @@ updates:
         versions: ['>=10.0.0']
       - dependency-name: '@types/node'
         versions: ['>=25.0.0']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ['*']
