@@ -43,5 +43,7 @@ what to check before doing so.
 
 - `pnpm outdated` will always show `typescript`, `eslint`, `@eslint/js`, and
   `@types/node` as behind "Latest" — this is expected and does not indicate drift.
+- `.github/dependabot.yml` ignores versions above these ceilings. When a ceiling lifts,
+  remove its `ignore` entry too.
 - Before bumping any of the four, verify the peer-dependency constraint above has
   moved, not just that a newer version exists.
