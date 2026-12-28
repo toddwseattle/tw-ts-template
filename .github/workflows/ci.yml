@@ -14,8 +14,8 @@ env:
   GIT_CONFIG_KEY_1: advice.detachedHead
   GIT_CONFIG_VALUE_1: false
 
-# pnpm/setup installs the pnpm version in package.json, the Node version in .nvmrc, and the
-# dependencies
+# pnpm/setup installs the pnpm version in package.json and the Node version in .nvmrc. Its own
+# install step needs a newer pnpm than ours.
 jobs:
   ci:
     runs-on: ubuntu-latest
@@ -23,7 +23,10 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: pnpm/setup@v3
-        with: { cache: true, require-lockfile: true }
+        with: { cache: true, install: false }
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: Verify
         run: pnpm verify
@@ -34,7 +37,10 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: pnpm/setup@v3
-        with: { cache: true, require-lockfile: true }
+        with: { cache: true, install: false }
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: Install Chromium
         run: pnpm --filter web-e2e exec playwright install --with-deps chromium
@@ -48,7 +54,10 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: pnpm/setup@v3
-        with: { cache: true, require-lockfile: true }
+        with: { cache: true, install: false }
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: Test the repo scripts
         run: pnpm test:scripts
