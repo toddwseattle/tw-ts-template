@@ -3,14 +3,14 @@
 The one full brief for every coding agent. Apps and packages with rules of their own
 have a short `AGENTS.md`; read it before changing files there.
 
-> **First use:** rename the `@tmpl` scope
-> ([how](docs/using-template/getting-started.md#2-rename-the-tmpl-scope)), then delete this
-> notice.
+> **First use:** run `pnpm install`, then `pnpm init-scope @your-scope`. It renames the
+> placeholder scope and removes this notice.
 
 ## Commands
 
 ```bash
-pnpm verify                        # Lint, typecheck, build, coverage, smoke and hook tests
+pnpm check                         # While working: lint, typecheck and unit tests, in parallel
+pnpm verify                        # Before you finish: the above plus build, coverage and smoke tests
 pnpm dev                           # Web app at http://localhost:5173
 pnpm lint:fix                      # Fix lint and formatting in code
 pnpm --filter <name> test          # One package; also typecheck, test:coverage
@@ -21,9 +21,12 @@ pnpm --filter web-e2e e2e          # Playwright; starts the dev server itself
 ## Done means
 
 `pnpm verify` passes. CI also runs two slower suites: run `pnpm --filter web-e2e e2e` if you
-changed what a user sees in the web app, and `pnpm test:scripts` if you changed `scripts/` or
+changed `apps/web/` or a package it uses, and `pnpm test:scripts` if you changed `scripts/` or
 shared configuration. If the work has a story, every acceptance criterion has a passing proof.
 Report the commands you ran and their results.
+
+If the same error survives three attempts to fix it, stop. Report the cause as far as you know
+it and what you tried.
 
 ## Boundaries
 

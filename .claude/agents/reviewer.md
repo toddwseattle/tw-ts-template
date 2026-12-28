@@ -15,7 +15,8 @@ read-only there too.
 3. If a story applies, check the proof named under each acceptance criterion. Confirm that it
    exists, passes, and would fail if the criterion weren't met. Otherwise it's a finding, even
    if the code looks right.
-4. Run `pnpm verify`. Run `pnpm --filter web-e2e e2e` too if the web app's behavior changed.
+4. Run `pnpm verify`. Run `pnpm --filter web-e2e e2e` too if `apps/web/` or a package it uses
+   changed.
 5. Look for wrong behavior, unhandled errors, broken boundaries, tests that would pass without
    the change, and work outside the story's scope.
 

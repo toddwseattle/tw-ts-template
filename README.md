@@ -38,14 +38,11 @@ per-package briefs · 4 skills · a reviewer agent · story specs · ADRs
 git clone <this-repo> my-project
 cd my-project
 
-# 2. Rename the @tmpl scope to your project scope
-#    (replace @tmpl with e.g. @myproject everywhere)
-grep -r '@tmpl' --include='*.json' --include='*.ts' --include='*.md' -l
-# Edit: tsconfig.base.json, packages/shared-types/package.json,
-#       apps/web/package.json, apps/cli/package.json, and imports in *.ts
-
-# 3. Install
+# 2. Install
 pnpm install
+
+# 3. Replace the placeholder package scope with your own
+pnpm init-scope @myproject
 
 # 4. Start the web app
 pnpm dev                   # http://localhost:5173
@@ -66,6 +63,7 @@ pnpm verify
 | `pnpm build`       | Build the apps                                             |
 | `pnpm test`        | Run all Vitest tests in parallel                           |
 | `pnpm typecheck`   | Type-check all packages                                    |
+| `pnpm check`       | lint + typecheck + unit tests, for use while working       |
 | `pnpm verify`      | lint + typecheck + build + coverage + smoke and hook tests |
 | `pnpm lint`        | ESLint all packages                                        |
 | `pnpm lint:format` | Prettier format everything                                 |
