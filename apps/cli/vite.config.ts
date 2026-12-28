@@ -8,7 +8,7 @@ import { defineConfig } from 'vite';
 // at runtime. Everything else must be bundled: workspace packages, and whatever they
 // depend on (e.g. zod via shared-types).
 const { dependencies } = JSON.parse(
-  readFileSync(resolve(__dirname, 'package.json'), 'utf8'),
+  readFileSync(resolve(import.meta.dirname, 'package.json'), 'utf8'),
 ) as { dependencies: Record<string, string> };
 
 const runtimeModules = [
@@ -25,7 +25,7 @@ const isExternal = (id: string): boolean =>
 export default defineConfig({
   build: {
     lib: {
-      entry: resolve(__dirname, 'src/main.ts'),
+      entry: resolve(import.meta.dirname, 'src/main.ts'),
       formats: ['es'],
       fileName: 'main',
     },
