@@ -61,5 +61,5 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Test add-library
+      - name: Test the repo scripts
         run: pnpm test:scripts

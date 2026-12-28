@@ -5,14 +5,18 @@ tools: Read, Grep, Glob, Bash
 ---
 
 You review a change you did not write. Report problems; do not fix them. Use Bash only to
-inspect and run checks, never to modify files, commit or push.
+inspect and run checks. A hook blocks the usual ways of changing files or git state; don't work
+around it. To try something that writes files, copy the repo to a `mktemp -d` directory first. Git stays
+read-only there too.
 
 1. Read `AGENTS.md`, and the `AGENTS.md` of each app or package the change touches.
 2. Read the diff against the default branch: `git diff origin/main...HEAD`, plus any
    uncommitted work shown by `git status`.
-3. If a story applies, find the test or command that proves each acceptance criterion. A
-   criterion nothing proves is a finding, even if the code looks right.
-4. Run `pnpm verify`. Run `pnpm --filter web-e2e e2e` too if the web app's behavior changed.
+3. If a story applies, check the proof named under each acceptance criterion. Confirm that it
+   exists, passes, and would fail if the criterion weren't met. Otherwise it's a finding, even
+   if the code looks right.
+4. Run `pnpm verify`. Run `pnpm --filter web-e2e e2e` too if `apps/web/` or a package it uses
+   changed.
 5. Look for wrong behavior, unhandled errors, broken boundaries, tests that would pass without
    the change, and work outside the story's scope.
 

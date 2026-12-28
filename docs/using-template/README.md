@@ -7,7 +7,7 @@ when collaborating with AI coding assistants.
 
 | Guide                                 | What it covers                                                 |
 | ------------------------------------- | -------------------------------------------------------------- |
-| [Getting Started](getting-started.md) | Clone, rename the `@tmpl` scope, install, verify               |
+| [Getting Started](getting-started.md) | Clone, install, set your package scope, verify                 |
 | [Story Creation](story-creation.md)   | Writing story specs before writing code                        |
 | [Agent Setup](agent-directories.md)   | How AGENTS.md, CLAUDE.md, skills and the reviewer fit together |
 
