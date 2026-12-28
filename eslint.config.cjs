@@ -1,3 +1,5 @@
+const { builtinModules } = require('node:module');
+
 const simpleImportSort = require('eslint-plugin-simple-import-sort');
 const prettier = require('eslint-plugin-prettier');
 const globals = require('globals');
@@ -13,8 +15,21 @@ const compat = new FlatCompat({
 const cleanGlobals = (g) =>
   Object.fromEntries(Object.entries(g).map(([k, v]) => [k.trim(), v]));
 
+// Matches `fs`, `fs/promises`, `node:fs`, but not local files such as `./path`
+const nodeBuiltins = `^(node:.*|(${builtinModules.join('|')})(/.*)?)$`;
+
 module.exports = [
-  { ignores: ['**/node_modules/', '**/dist/', '**/*.log', '**/*.d.ts'] },
+  {
+    ignores: [
+      '**/node_modules/',
+      '**/dist/',
+      '**/coverage/',
+      '**/playwright-report/',
+      '**/test-results/',
+      '**/*.log',
+      '**/*.d.ts',
+    ],
+  },
 
   // Base config for all TS/TSX files
   ...compat.extends(
@@ -76,34 +91,7 @@ module.exports = [
         {
           patterns: [
             {
-              group: [
-                'fs',
-                'fs/*',
-                'path',
-                'os',
-                'child_process',
-                'net',
-                'crypto',
-                'http',
-                'https',
-                'stream',
-                'buffer',
-                'readline',
-                'worker_threads',
-                'cluster',
-                'dgram',
-                'dns',
-                'tls',
-                'zlib',
-                'vm',
-                'assert',
-                'perf_hooks',
-                'async_hooks',
-                'inspector',
-                'v8',
-                'module',
-                'node:*',
-              ],
+              regex: nodeBuiltins,
               message:
                 'Node built-ins are not allowed in packages/ — these must run in browser and Node environments. Move Node-specific logic to apps/cli or apps/api.',
             },

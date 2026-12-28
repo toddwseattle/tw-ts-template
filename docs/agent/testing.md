@@ -9,6 +9,7 @@ Reference `.github/test-instructions.md` for code patterns. This file covers str
 | `apps/web/src/**`              | Unit: components, hooks, pure utils      | Vitest     | jsdom       |
 | `apps/web-e2e/src/**`          | e2e: routes, navigation, flows           | Playwright | Chromium    |
 | `apps/cli/src/commands/**`     | Unit: pure handler functions             | Vitest     | node        |
+| `apps/cli/smoke/**`            | Smoke: runs the built `dist/main.js`     | node:test  | node        |
 | `packages/shared-types/src/**` | Unit: schema validation, pure transforms | Vitest     | node        |
 
 ## Coverage Targets

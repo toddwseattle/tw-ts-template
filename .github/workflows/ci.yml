@@ -22,14 +22,26 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Lint
-        run: pnpm run lint
+      - name: Verify
+        run: pnpm verify
 
-      - name: Type-check
-        run: pnpm run typecheck
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
 
-      - name: Test
-        run: pnpm -r test
+      - uses: pnpm/action-setup@v4
 
-      - name: Build
-        run: pnpm run build
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium
+        run: pnpm --filter web-e2e exec playwright install --with-deps chromium
+
+      - name: Run e2e tests
+        run: pnpm --filter web-e2e e2e

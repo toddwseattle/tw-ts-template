@@ -17,7 +17,7 @@ packages/
 └── shared-types/ Pure TypeScript + Zod schemas · no Node built-ins
 ```
 
-**Toolchain:** pnpm 11 · TypeScript 5.9 strict · ESLint 9 flat config ·
+**Toolchain:** pnpm 11 · TypeScript 6.0 strict · ESLint 9 flat config ·
 Prettier 3 · Husky + lint-staged · GitHub Actions CI · Dependabot
 
 **Agentic stack:** CLAUDE.md · AGENTS.md · `.claude/agents/` (thin stubs) ·
@@ -45,7 +45,7 @@ cd my-project
 #    (replace @tmpl with e.g. @myproject everywhere)
 grep -r '@tmpl' --include='*.json' --include='*.ts' --include='*.md' -l
 # Edit: tsconfig.base.json, packages/shared-types/package.json,
-#       apps/web/package.json, apps/cli/package.json, apps/cli/vite.config.ts
+#       apps/web/package.json, apps/cli/package.json, and imports in *.ts
 
 # 3. Install
 pnpm install
@@ -63,15 +63,15 @@ pnpm verify
 
 ### Workspace-wide
 
-| Command            | What it does                                 |
-| ------------------ | -------------------------------------------- |
-| `pnpm dev`         | Start web SPA dev server                     |
-| `pnpm build`       | Build all packages (shared-types → web, cli) |
-| `pnpm test`        | Run all Vitest tests in parallel             |
-| `pnpm typecheck`   | Type-check all packages                      |
-| `pnpm verify`      | typecheck + build + test (CI gate)           |
-| `pnpm lint`        | ESLint all packages                          |
-| `pnpm lint:format` | Prettier format everything                   |
+| Command            | What it does                                              |
+| ------------------ | --------------------------------------------------------- |
+| `pnpm dev`         | Start web SPA dev server                                  |
+| `pnpm build`       | Build all packages (shared-types → web, cli)              |
+| `pnpm test`        | Run all Vitest tests in parallel                          |
+| `pnpm typecheck`   | Type-check all packages                                   |
+| `pnpm verify`      | lint + typecheck + build + coverage + CLI smoke (CI gate) |
+| `pnpm lint`        | ESLint all packages                                       |
+| `pnpm lint:format` | Prettier format everything                                |
 
 ### Per-package
 
@@ -81,7 +81,7 @@ pnpm --filter web test:coverage        # SPA coverage report
 pnpm --filter cli build                # CLI → dist/main.js
 pnpm --filter cli start                # Run built CLI (e.g. node dist/main.js hello Alice)
 pnpm --filter shared-types test        # Shared types tests
-pnpm --filter web-e2e e2e              # Playwright e2e (requires dev server)
+pnpm --filter web-e2e e2e              # Playwright e2e (starts the dev server)
 pnpm --filter web-e2e e2e:ui           # Playwright interactive UI
 ```
 
@@ -142,7 +142,7 @@ Use the `add-astro-app` skill:
 > Use the add-astro-app skill to add a marketing-site app
 ```
 
-This creates `apps/marketing-site/` (Astro 5 + React + Tailwind) and
+This creates `apps/marketing-site/` (Astro + React + Tailwind) and
 `apps/marketing-site-e2e/` (Playwright) as a matched pair.
 
 ### Backend / API

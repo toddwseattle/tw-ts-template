@@ -16,7 +16,7 @@ pnpm dev                          # Web SPA dev server (http://localhost:5173)
 pnpm build                        # Build all (shared-types → web, cli)
 pnpm test                         # Run all tests in parallel
 pnpm typecheck                    # Type-check all packages
-pnpm verify                       # typecheck + build + test (CI gate)
+pnpm verify                       # lint + typecheck + build + coverage + CLI smoke (CI gate)
 pnpm lint                         # Lint all packages
 pnpm lint:format                  # Format everything with Prettier
 
@@ -26,8 +26,9 @@ pnpm --filter web test            # SPA Vitest (watch)
 pnpm --filter web test:coverage   # SPA coverage report
 pnpm --filter cli build           # CLI → dist/main.js
 pnpm --filter cli start           # Run built CLI
+pnpm test:smoke                   # Smoke-test built CLI (run build first)
 pnpm --filter shared-types test   # Shared types Vitest
-pnpm --filter web-e2e e2e         # Playwright e2e (requires built site)
+pnpm --filter web-e2e e2e         # Playwright e2e (starts the dev server)
 pnpm --filter web-e2e e2e:ui      # Playwright interactive UI
 ```
 
@@ -53,17 +54,17 @@ Full dependency and ownership map: [docs/agent/architecture.md](docs/agent/archi
 
 ## Skills
 
-| Skill                                    | When to use                                  |
-| ---------------------------------------- | -------------------------------------------- |
-| `.claude/skills/add-library`             | Add a new shared package to `packages/`      |
-| `.claude/skills/add-astro-app`           | Add an Astro 5 site + Playwright e2e project |
-| `.claude/skills/commit-code`             | Stage and commit with conventional messages  |
-| `.claude/skills/verify-repo`             | Full verification before PR                  |
-| `.claude/skills/testing-review`          | Audit coverage and test quality              |
-| `.claude/skills/update-docs`             | Keep docs in sync after significant changes  |
-| `.claude/skills/cleanup-hotspots`        | Refactor pass using madge + jscpd            |
-| `.claude/skills/playwright-cli`          | Playwright e2e patterns and debugging        |
-| `.claude/skills/link-workspace-packages` | Wire pnpm workspace dependencies             |
+| Skill                                    | When to use                                 |
+| ---------------------------------------- | ------------------------------------------- |
+| `.claude/skills/add-library`             | Add a new shared package to `packages/`     |
+| `.claude/skills/add-astro-app`           | Add an Astro site + Playwright e2e project  |
+| `.claude/skills/commit-code`             | Stage and commit with conventional messages |
+| `.claude/skills/verify-repo`             | Full verification before PR                 |
+| `.claude/skills/testing-review`          | Audit coverage and test quality             |
+| `.claude/skills/update-docs`             | Keep docs in sync after significant changes |
+| `.claude/skills/cleanup-hotspots`        | Refactor pass using madge + jscpd           |
+| `.claude/skills/playwright-cli`          | Playwright e2e patterns and debugging       |
+| `.claude/skills/link-workspace-packages` | Wire pnpm workspace dependencies            |
 
 ## Sub-agents
 

@@ -5,6 +5,18 @@ updates:
     schedule:
       interval: weekly
     groups:
+      # Majors get their own PR so one incompatible bump can't block the rest
       dev-dependencies:
         patterns: ['*']
         dependency-type: development
+        update-types: [minor, patch]
+    # Version ceilings: docs/agent/decisions/0002-dependency-version-ceilings.md
+    ignore:
+      - dependency-name: typescript
+        versions: ['>=6.1.0']
+      - dependency-name: eslint
+        versions: ['>=10.0.0']
+      - dependency-name: '@eslint/js'
+        versions: ['>=10.0.0']
+      - dependency-name: '@types/node'
+        versions: ['>=25.0.0']

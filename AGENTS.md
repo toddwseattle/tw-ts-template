@@ -67,9 +67,10 @@ shared-types changes first, run `pnpm --filter shared-types build`, then move to
 ```bash
 pnpm run lint       # ESLint + Prettier check
 pnpm run typecheck  # tsc across all packages
-pnpm run test       # Vitest across all packages
 pnpm run build      # Production build
-# Or all at once:
+pnpm run test:coverage  # Vitest across all packages, 70% coverage gate
+pnpm run test:smoke # Runs the built CLI
+# Or all at once (this is what CI runs):
 pnpm run verify
 ```
 
@@ -78,7 +79,7 @@ pnpm run verify
 Use the skills:
 
 - `.claude/skills/add-library` — new `packages/<name>` with ESLint scope + path alias
-- `.claude/skills/add-astro-app` — Astro 5 site + Playwright e2e project
+- `.claude/skills/add-astro-app` — Astro site + Playwright e2e project
 
 ## Pointers into `docs/agent/`
 

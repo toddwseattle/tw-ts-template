@@ -1,6 +1,6 @@
 ---
 name: verify-repo
-description: Full workspace verification — typecheck, build, and test all packages in dependency order. Run before any PR.
+description: Full workspace verification — lint, typecheck, build, test with coverage, and smoke-test the CLI in dependency order. Run before any PR.
 argument-hint: 'Optional: "quick" to skip build, "fix" to attempt auto-fixes on lint failures'
 ---
 
@@ -12,7 +12,8 @@ argument-hint: 'Optional: "quick" to skip build, "fix" to attempt auto-fixes on 
 pnpm run verify
 ```
 
-This runs in order: `typecheck` → `build` → `test` (all packages).
+This is exactly what CI runs, in order: `lint` → `typecheck` → `build` → `test:coverage` →
+`test:smoke` (runs the built CLI). CI also runs `pnpm --filter web-e2e e2e` as a separate job.
 
 ## Manual Steps (if verify fails or for targeted checks)
 
@@ -28,8 +29,11 @@ pnpm --filter shared-types build
 pnpm --filter web build
 pnpm --filter cli build
 
-# 4. Test all packages
-pnpm -r test
+# 4. Test all packages (fails below 70% coverage)
+pnpm test:coverage
+
+# 5. Run the built CLI
+pnpm test:smoke
 ```
 
 ## Failure Handling
@@ -57,4 +61,5 @@ Summarize:
 - [ ] `pnpm run lint` passes (zero errors)
 - [ ] `pnpm run typecheck` passes across all packages
 - [ ] `pnpm run build` succeeds for all packages
-- [ ] `pnpm -r test` passes (all tests green)
+- [ ] `pnpm test:coverage` passes (all tests green, 70% coverage)
+- [ ] `pnpm test:smoke` passes

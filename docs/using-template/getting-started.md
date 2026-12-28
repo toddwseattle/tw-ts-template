@@ -28,7 +28,7 @@ Files to edit:
 | `packages/shared-types/package.json` | `"name": "@tmpl/shared-types"`                                 |
 | `apps/web/package.json`              | `dependencies: { "@tmpl/shared-types": ... }`                  |
 | `apps/cli/package.json`              | `dependencies: { "@tmpl/shared-types": ... }`                  |
-| `apps/cli/vite.config.ts`            | `external` function: `!id.startsWith('@tmpl')` check           |
+| `*.ts` source files                  | `import ... from '@tmpl/shared-types'`                         |
 | `eslint.config.cjs`                  | `no-restricted-imports` allowlist comment (if present)         |
 
 After editing, run `pnpm install` to regenerate the lockfile with the new package names.
@@ -54,11 +54,13 @@ pnpm verify
 
 This runs in order:
 
-1. `pnpm typecheck` — TypeScript across all packages
-2. `pnpm build` — shared-types → web, cli
-3. `pnpm test` — all Vitest suites in parallel
+1. `pnpm lint` — ESLint, including Prettier formatting of code
+2. `pnpm typecheck` — TypeScript across all packages
+3. `pnpm build` — shared-types → web, cli
+4. `pnpm test:coverage` — all Vitest suites, 70% coverage gate
+5. `pnpm test:smoke` — runs the built CLI
 
-All three must pass before your first commit.
+All of them must pass before your first commit.
 
 ## 5. Start the dev server
 
