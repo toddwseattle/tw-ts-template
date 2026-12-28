@@ -10,7 +10,7 @@ have a short `AGENTS.md`; read it before changing files there.
 ## Commands
 
 ```bash
-pnpm verify                        # The CI gate: lint, typecheck, build, coverage, CLI smoke
+pnpm verify                        # The CI gate: lint, typecheck, build, all unit and smoke tests
 pnpm dev                           # Web app at http://localhost:5173
 pnpm lint:fix                      # Fix lint and formatting in code
 pnpm --filter <name> test          # One package; also typecheck, test:coverage
@@ -21,7 +21,7 @@ pnpm --filter web-e2e e2e          # Playwright; starts the dev server itself
 ## Done means
 
 `pnpm verify` passes. If you changed what a user sees in the web app, the e2e suite passes
-too. If the work has a story in `docs/agent/stories/`, every acceptance criterion is met.
+too. If the work has a story, every acceptance criterion has a passing proof.
 Report the commands you ran and their results.
 
 ## Boundaries
@@ -43,6 +43,13 @@ Report the commands you ran and their results.
 - `apps/cli` bundles workspace packages and their dependencies. Only Node built-ins and the
   CLI's own `dependencies` are resolved at runtime.
 - Tests use Vitest globals; don't import `describe`, `it` or `expect`.
+
+## Stories
+
+Write a story in `docs/agent/stories/` before building a feature or changing behavior in more
+than one place; start from `_template.md`. Skip it for small fixes, refactors, docs and
+dependency updates. Every acceptance criterion names the test or command that proves it. If the
+scope changes, update the story in the same PR.
 
 ## Conventions
 

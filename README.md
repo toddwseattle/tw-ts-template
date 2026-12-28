@@ -66,7 +66,7 @@ pnpm verify
 | `pnpm build`       | Build the apps                                            |
 | `pnpm test`        | Run all Vitest tests in parallel                          |
 | `pnpm typecheck`   | Type-check all packages                                   |
-| `pnpm verify`      | lint + typecheck + build + coverage + CLI smoke (CI gate) |
+| `pnpm verify`      | lint + typecheck + build + all tests + coverage (CI gate) |
 | `pnpm lint`        | ESLint all packages                                       |
 | `pnpm lint:format` | Prettier format everything                                |
 

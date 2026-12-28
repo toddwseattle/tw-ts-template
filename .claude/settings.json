@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(pnpm verify)",
+      "Bash(pnpm lint)",
+      "Bash(pnpm lint:fix)",
+      "Bash(pnpm lint:format)",
+      "Bash(pnpm typecheck)",
+      "Bash(pnpm build)",
+      "Bash(pnpm test)",
+      "Bash(pnpm test:coverage)",
+      "Bash(pnpm test:smoke)",
+      "Bash(pnpm test:hooks)",
+      "Bash(pnpm test:scripts)",
+      "Bash(pnpm --filter web test *)",
+      "Bash(pnpm --filter web typecheck)",
+      "Bash(pnpm --filter web test:coverage)",
+      "Bash(pnpm --filter cli test *)",
+      "Bash(pnpm --filter cli typecheck)",
+      "Bash(pnpm --filter cli test:coverage)",
+      "Bash(pnpm --filter shared-types test *)",
+      "Bash(pnpm --filter shared-types typecheck)",
+      "Bash(pnpm --filter shared-types test:coverage)",
+      "Bash(pnpm --filter web-e2e typecheck)",
+      "Bash(pnpm --filter web-e2e e2e *)"
+    ],
+    "deny": ["Read(**/.env)", "Read(**/.env.local)", "Read(**/.env.*.local)"]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/format.mjs"],
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/check-on-stop.mjs"],
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}

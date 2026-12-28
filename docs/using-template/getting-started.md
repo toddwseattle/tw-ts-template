@@ -60,6 +60,7 @@ This runs in order:
 3. `pnpm build` — the web app and CLI
 4. `pnpm test:coverage` — all Vitest suites, 70% coverage gate
 5. `pnpm test:smoke` — runs the built CLI
+6. `pnpm test:hooks` — checks the Claude Code hooks
 
 All of them must pass before your first commit.
 
