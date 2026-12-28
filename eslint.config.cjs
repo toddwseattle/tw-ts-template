@@ -27,6 +27,7 @@ module.exports = [
       '**/node_modules/',
       '**/dist/',
       '**/coverage/',
+      '**/.vitest/',
       '**/playwright-report/',
       '**/test-results/',
       '**/*.log',
