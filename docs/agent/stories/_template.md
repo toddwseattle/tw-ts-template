@@ -1,60 +1,27 @@
 # Story: <Title>
 
-<!--
-  HOW TO USE THIS TEMPLATE
-  ========================
-  1. Copy this file to docs/agent/stories/<slug>.md
-  2. Fill in all sections before writing any code
-  3. Reference the file at the start of your AI session:
-       > See docs/agent/stories/<slug>.md — implement the ACs listed there
-  4. Check off ACs as they pass; update Out of scope if the story changes
-  See docs/using-template/story-creation.md for the full guide.
--->
+**Status:** Draft
 
 ## Context
 
-<!-- Why this story exists — the problem being solved or the product goal. -->
+<!-- The problem, who has it, and why it matters now. -->
 
-## Acceptance Criteria
+## Acceptance criteria
 
 <!--
-  Each AC uses Given / When / Then:
-    Given <precondition>, when <action>, then <observable result>
-  Be specific — vague ACs produce vague implementations.
+  One observable behavior each, covering the main path and the ways it can fail.
+  "Proof" is the test or command that shows it works. Name it before you build.
 -->
 
 - [ ] Given ..., when ..., then ...
+      **Proof:** `path/to/file.test.ts` — "test name"
 - [ ] Given ..., when ..., then ...
-- [ ] Given ..., when ..., then ...
+      **Proof:** `command`, and what it should print
 
 ## Out of scope
 
-<!--
-  List what this story explicitly does NOT cover.
-  This is as important as the ACs — it prevents scope creep.
--->
-
 - ...
 
-## Technical notes
+## Notes
 
-<!--
-  Relevant constraints, package boundaries, patterns, types, or previous decisions.
-  Reference the files an agent should read before starting.
-  Example:
-    - New types belong in `packages/shared-types/src/lib/<name>.ts`
-    - See `docs/agent/architecture.md` for import boundaries
-    - Do not add server-side session management — that's a separate story
--->
-
-- ...
-
-## Done criteria
-
-- [ ] All ACs have passing tests (unit or e2e as appropriate)
-- [ ] `pnpm verify` passes clean
-- [ ] No `any` in new code; strict TypeScript
-- [ ] Types added to `packages/shared-types` if shared across packages
-- [ ] Error states are handled and tested
-- [ ] Per-package `AGENTS.md` updated if new directories were created
-- [ ] Story ACs are all checked off
+<!-- Constraints and decisions an agent couldn't find in the code. Delete if there are none. -->

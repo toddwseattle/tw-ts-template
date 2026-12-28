@@ -18,6 +18,9 @@ const cleanGlobals = (g) =>
 // Matches `fs`, `fs/promises`, `node:fs`, but not local files such as `./path`
 const nodeBuiltins = `^(node:.*|(${builtinModules.join('|')})(/.*)?)$`;
 
+// Folder names in packages/ that may use Node built-ins; `pnpm add-library` maintains this
+const nodeOnlyPackages = [];
+
 module.exports = [
   {
     ignores: [
@@ -54,6 +57,7 @@ module.exports = [
       'simple-import-sort/exports': 'error',
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       '@typescript-eslint/explicit-function-return-type': 'off',
+      '@typescript-eslint/consistent-type-imports': 'error',
     },
   },
 
@@ -81,10 +85,11 @@ module.exports = [
     },
   },
 
-  // Shared packages source: no Node built-ins (must run in browser AND Node)
+  // Shared packages source: no Node built-ins, except in nodeOnlyPackages
   // Excludes *.config.ts — those run in Node and may use Node built-ins
   {
     files: ['packages/**/src/**/*.{ts,tsx}'],
+    ignores: nodeOnlyPackages.map((name) => `packages/${name}/**`),
     rules: {
       'no-restricted-imports': [
         'error',
@@ -93,7 +98,7 @@ module.exports = [
             {
               regex: nodeBuiltins,
               message:
-                'Node built-ins are not allowed in packages/ — these must run in browser and Node environments. Move Node-specific logic to apps/cli or apps/api.',
+                'Node built-ins are not allowed in packages/ — these must run in browser and Node environments. Move Node-specific logic to an app or a node-only package.',
             },
           ],
         },

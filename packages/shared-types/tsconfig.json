@@ -3,10 +3,8 @@
   "compilerOptions": {
     "lib": ["ESNext"],
     "types": [],
-    "outDir": "dist",
-    "declaration": true,
-    "declarationDir": "dist"
+    "noEmit": true
   },
   "include": ["src"],
-  "exclude": ["src/**/*.test.ts"]
+  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx"]
 }

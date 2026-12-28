@@ -1,8 +1,7 @@
 # tw-ts-template
 
 A pnpm monorepo template for TypeScript projects. Ships with a Vite SPA, a Node CLI,
-shared types, Playwright e2e, and a complete agentic instruction stack for Claude Code,
-GitHub Copilot, and Codex.
+shared types, Playwright e2e, and a compact setup for Claude Code, GitHub Copilot and Codex.
 
 ---
 
@@ -20,10 +19,8 @@ packages/
 **Toolchain:** pnpm 11 · TypeScript 6.0 strict · ESLint 9 flat config ·
 Prettier 3 · Husky + lint-staged · GitHub Actions CI · Dependabot
 
-**Agentic stack:** CLAUDE.md · AGENTS.md · `.claude/agents/` (thin stubs) ·
-`.claude/skills/` (9 skills) · `.github/copilot-instructions.md` ·
-`.github/test-instructions.md` · per-package AGENTS.md · ADR pattern ·
-story-spec-driven workflow
+**Agent setup:** one `AGENTS.md` brief shared by Claude Code, GitHub Copilot and Codex ·
+per-package briefs · 4 skills · a reviewer agent · story specs · ADRs
 
 ---
 
@@ -41,14 +38,11 @@ story-spec-driven workflow
 git clone <this-repo> my-project
 cd my-project
 
-# 2. Rename the @tmpl scope to your project scope
-#    (replace @tmpl with e.g. @myproject everywhere)
-grep -r '@tmpl' --include='*.json' --include='*.ts' --include='*.md' -l
-# Edit: tsconfig.base.json, packages/shared-types/package.json,
-#       apps/web/package.json, apps/cli/package.json, and imports in *.ts
-
-# 3. Install
+# 2. Install
 pnpm install
+
+# 3. Replace the placeholder package scope with your own
+pnpm init-scope @myproject
 
 # 4. Start the web app
 pnpm dev                   # http://localhost:5173
@@ -63,15 +57,16 @@ pnpm verify
 
 ### Workspace-wide
 
-| Command            | What it does                                              |
-| ------------------ | --------------------------------------------------------- |
-| `pnpm dev`         | Start web SPA dev server                                  |
-| `pnpm build`       | Build all packages (shared-types → web, cli)              |
-| `pnpm test`        | Run all Vitest tests in parallel                          |
-| `pnpm typecheck`   | Type-check all packages                                   |
-| `pnpm verify`      | lint + typecheck + build + coverage + CLI smoke (CI gate) |
-| `pnpm lint`        | ESLint all packages                                       |
-| `pnpm lint:format` | Prettier format everything                                |
+| Command            | What it does                                               |
+| ------------------ | ---------------------------------------------------------- |
+| `pnpm dev`         | Start web SPA dev server                                   |
+| `pnpm build`       | Build the apps                                             |
+| `pnpm test`        | Run all Vitest tests in parallel                           |
+| `pnpm typecheck`   | Type-check all packages                                    |
+| `pnpm check`       | lint + typecheck + unit tests, for use while working       |
+| `pnpm verify`      | lint + typecheck + build + coverage + smoke and hook tests |
+| `pnpm lint`        | ESLint all packages                                        |
+| `pnpm lint:format` | Prettier format everything                                 |
 
 ### Per-package
 
@@ -87,150 +82,47 @@ pnpm --filter web-e2e e2e:ui           # Playwright interactive UI
 
 ---
 
-## Key conventions
+## Conventions
 
-### Shared packages must be browser-safe
+- **Shared packages run in the browser and Node**, unless created as `node-only` or
+  `browser-only`. ESLint blocks Node built-ins in all but `node-only` packages.
+- **70% test coverage is enforced** in every package, and untested files count. Aim for 80%.
+- **TypeScript and ESLint are held back on purpose.** See
+  [ADR 0002](docs/agent/decisions/0002-dependency-version-ceilings.md).
 
-`packages/**` cannot import Node built-ins (`fs`, `path`, `os`, `node:*`).
-ESLint enforces this with `no-restricted-imports`. TypeScript enforces it by omitting
-`@types/node` from `packages/shared-types/tsconfig.json`. Anything requiring Node
-belongs in `apps/cli/` or a dedicated `node-only` package.
-
-### Build order
-
-```
-packages/shared-types  →  apps/web
-                       →  apps/cli
-```
-
-The root `build` script enforces this sequence. When adding new packages, run the
-`link-workspace-packages` skill to wire them up correctly.
-
-### Vitest environments
-
-| Package                 | Environment | Reason                     |
-| ----------------------- | ----------- | -------------------------- |
-| `apps/web`              | `jsdom`     | React components need DOM  |
-| `apps/cli`              | `node`      | CLI app — native Node APIs |
-| `packages/shared-types` | `node`      | Pure TS — no DOM needed    |
-
-### Coverage thresholds
-
-70% is the CI gate (Vitest will fail the run if below). 80% is the quality target
-(flagged by the `testing-review` skill).
+[AGENTS.md](AGENTS.md) has the full rules, for people as well as agents.
 
 ---
 
 ## Adding to the workspace
 
-### New shared library
+**A shared package:** run the script, or ask your assistant to use the `add-library` skill.
 
-Use the `add-library` skill in Claude Code:
-
-```
-> Use the add-library skill to create a shared-utils package (universal type)
-```
-
-This scaffolds `packages/shared-utils/`, wires the path alias in `tsconfig.base.json`,
-and registers the ESLint scope rules.
-
-### Astro site
-
-Use the `add-astro-app` skill:
-
-```
-> Use the add-astro-app skill to add a marketing-site app
+```bash
+pnpm add-library shared-utils universal     # or node-only, browser-only
+pnpm --filter web add @tmpl/shared-utils@workspace:*
 ```
 
-This creates `apps/marketing-site/` (Astro + React + Tailwind) and
-`apps/marketing-site-e2e/` (Playwright) as a matched pair.
+**An Astro site:** ask your assistant to use the `add-astro-app` skill. It creates the site and
+a matching Playwright project.
 
-### Backend / API
-
-`apps/cli/` is intentionally thin — it's designed to grow into a backend.
-When you're ready, add `src/server.ts` to `apps/cli/` and update `vite.config.ts`,
-or create a separate `apps/api/` workspace. File an ADR in `docs/agent/decisions/`.
+**A backend:** `apps/cli/` is meant to grow into one. Add `src/server.ts` there, or create
+`apps/api/`, and record the choice as an ADR.
 
 ---
 
-## Agentic workflow
+## Working with agents
 
-This template is designed for AI-assisted development. See:
+1. Write a story in `docs/agent/stories/` with testable acceptance criteria.
+2. Ask your assistant to implement it. `pnpm verify` tells you both whether it works.
+3. Have the `reviewer` agent check the result against the story, then open a PR.
 
-| Document                          | Purpose                                          |
-| --------------------------------- | ------------------------------------------------ |
-| `CLAUDE.md`                       | Claude Code commands, architecture, skill index  |
-| `AGENTS.md`                       | Cross-agent rules, stack table, hard constraints |
-| `.github/copilot-instructions.md` | Authoritative coding standards (all AI systems)  |
-| `.github/test-instructions.md`    | Vitest and Playwright patterns                   |
-| `docs/agent/architecture.md`      | Dependency rules and workspace layout            |
-| `docs/agent/testing.md`           | Test strategy and coverage targets               |
-| `docs/agent/decisions/`           | Architectural Decision Records (ADRs)            |
-| `docs/agent/stories/`             | Story specs for spec-driven development          |
-| `docs/using-template/`            | How to use this template effectively             |
-
-### Skills (`.claude/skills/`)
-
-| Skill                     | Invoke when                           |
-| ------------------------- | ------------------------------------- |
-| `add-library`             | Adding a new shared package           |
-| `add-astro-app`           | Adding an Astro site                  |
-| `commit-code`             | Committing with conventional messages |
-| `verify-repo`             | Full pre-PR verification              |
-| `testing-review`          | Auditing test coverage                |
-| `update-docs`             | Keeping docs in sync after changes    |
-| `cleanup-hotspots`        | Refactoring with madge + jscpd        |
-| `playwright-cli`          | Writing or debugging Playwright tests |
-| `link-workspace-packages` | Wiring pnpm workspace dependencies    |
-
----
-
-## Project structure in full
-
-```
-tw-ts-template/
-├── apps/
-│   ├── web/                   Vite SPA
-│   │   └── src/
-│   │       ├── components/    One file per component
-│   │       ├── hooks/
-│   │       ├── services/      API calls (no direct fetching in components)
-│   │       ├── types/
-│   │       ├── utilities/
-│   │       ├── data/          Mock/seed data
-│   │       └── test/setup.ts
-│   ├── web-e2e/               Playwright
-│   └── cli/
-│       └── src/
-│           ├── commands/      One file per verb; exports CommandModule + pure fns
-│           ├── services/      (add when CLI grows)
-│           ├── cli.ts         yargs root
-│           └── main.ts        Shebang entry
-├── packages/
-│   └── shared-types/          Pure TS + Zod; no Node built-ins
-│       └── src/lib/
-├── docs/
-│   ├── agent/
-│   │   ├── architecture.md
-│   │   ├── testing.md
-│   │   ├── decisions/         ADRs
-│   │   └── stories/           Story specs
-│   ├── agents/                Shared workflow docs (referenced by .claude/agents/)
-│   └── using-template/        How to use this template
-├── .claude/
-│   ├── agents/                Thin stubs → docs/agents/
-│   └── skills/                9 skill files
-├── .github/
-│   ├── copilot-instructions.md
-│   ├── test-instructions.md
-│   └── workflows/ci.yml
-├── tsconfig.base.json         Root TS config + @tmpl/* path aliases
-├── eslint.config.cjs          ESLint 9 flat config
-├── .prettierrc.cjs
-├── .lintstagedrc.json
-├── pnpm-workspace.yaml
-└── package.json
-```
+| Guide                                                     | What it covers                        |
+| --------------------------------------------------------- | ------------------------------------- |
+| [Getting started](docs/using-template/getting-started.md) | Rename the scope, install, verify     |
+| [Story creation](docs/using-template/story-creation.md)   | Writing specs an agent can build from |
+| [Agent setup](docs/using-template/agent-directories.md)   | What each instruction file is for     |
+| [Decisions](docs/agent/decisions/)                        | Why the template is built this way    |
 
 ---
 

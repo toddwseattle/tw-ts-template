@@ -9,31 +9,7 @@ cd my-project
 
 Or use GitHub's "Use this template" button to create a new repo from it.
 
-## 2. Rename the `@tmpl` scope
-
-Every package and path alias uses `@tmpl` as a placeholder. Replace it with your project
-scope (e.g. `@myapp`, `@acme`) before your first commit.
-
-Find all occurrences:
-
-```bash
-grep -r '@tmpl' --include='*.json' --include='*.ts' --include='*.md' -l
-```
-
-Files to edit:
-
-| File                                 | What to change                                                 |
-| ------------------------------------ | -------------------------------------------------------------- |
-| `tsconfig.base.json`                 | `paths` keys: `"@tmpl/shared-types"` → `"@myapp/shared-types"` |
-| `packages/shared-types/package.json` | `"name": "@tmpl/shared-types"`                                 |
-| `apps/web/package.json`              | `dependencies: { "@tmpl/shared-types": ... }`                  |
-| `apps/cli/package.json`              | `dependencies: { "@tmpl/shared-types": ... }`                  |
-| `*.ts` source files                  | `import ... from '@tmpl/shared-types'`                         |
-| `eslint.config.cjs`                  | `no-restricted-imports` allowlist comment (if present)         |
-
-After editing, run `pnpm install` to regenerate the lockfile with the new package names.
-
-## 3. Install dependencies
+## 2. Install dependencies
 
 ```bash
 pnpm install
@@ -46,6 +22,17 @@ nvm use          # reads .nvmrc → node 24
 npm install -g pnpm@11
 ```
 
+## 3. Set your package scope
+
+Shared packages use a placeholder scope. Replace it with your own before your first commit:
+
+```bash
+pnpm init-scope @myproject
+```
+
+This updates package names, imports, path aliases, docs and the lockfile. You can run it again
+to change the scope later.
+
 ## 4. Verify everything works
 
 ```bash
@@ -56,11 +43,13 @@ This runs in order:
 
 1. `pnpm lint` — ESLint, including Prettier formatting of code
 2. `pnpm typecheck` — TypeScript across all packages
-3. `pnpm build` — shared-types → web, cli
+3. `pnpm build` — the web app and CLI
 4. `pnpm test:coverage` — all Vitest suites, 70% coverage gate
 5. `pnpm test:smoke` — runs the built CLI
+6. `pnpm test:hooks` — checks the Claude Code hooks
 
-All of them must pass before your first commit.
+All of them must pass before your first commit. While working, `pnpm check` is quicker: it runs
+lint, typecheck and the unit tests.
 
 ## 5. Start the dev server
 
@@ -77,10 +66,10 @@ git init
 git add .
 ```
 
-Then use the `commit-code` skill for your first conventional commit:
+Then make your first commit, using [Conventional Commits](https://www.conventionalcommits.org):
 
-```
-> Use the commit-code skill
+```bash
+git commit -m "feat: start from tw-ts-template"
 ```
 
 ## 7. Rename and adjust the template content
@@ -91,13 +80,12 @@ The template ships with minimal placeholder content:
 - `apps/web/src/` — replace `App.tsx` and sample components with your UI
 - `apps/cli/src/commands/hello.ts` — replace with your command(s)
 
-The AGENTS.md files, skill files, and `docs/agent/` directory are all designed to stay as-is
-and work for your project — just update references to `@tmpl` and any package names you
-rename.
+Keep the `AGENTS.md` files, skills and `docs/agent/`, and edit them as your project develops
+rules of its own.
 
 ## What's next
 
 - Read [agent-directories.md](agent-directories.md) to understand how the AI instruction
   stack works before you start building with an AI assistant
 - Read [story-creation.md](story-creation.md) before starting your first feature
-- Check [skills-guide.md](skills-guide.md) when you need to add a library or Astro app
+- Ask your assistant to use the `add-library` or `add-astro-app` skill when you need one
