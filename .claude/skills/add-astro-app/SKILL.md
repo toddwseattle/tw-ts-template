@@ -134,14 +134,14 @@ Then add:
 
 ### 2. Install dependencies
 
-Let pnpm resolve current versions, except for the two pinned ranges: TypeScript has a
-ceiling (ADR 0002), and Vitest must match the other packages.
+Let pnpm resolve current versions, except for the pinned ranges: TypeScript has a
+ceiling (ADR 0002), Vitest must match the other packages, and jest-dom must match Vitest.
 
 ```bash
 pnpm --filter <name> add astro @astrojs/react @astrojs/sitemap react react-dom
 pnpm --filter <name> add -D @astrojs/check typescript@^6.0.3 tailwindcss @tailwindcss/vite \
   @types/react @types/react-dom vitest@^5.1.2 @vitest/coverage-v8@^5.1.2 jsdom \
-  @testing-library/react @testing-library/user-event @testing-library/jest-dom
+  @testing-library/react @testing-library/user-event @testing-library/jest-dom@^8.0.0
 ```
 
 ### 3. Create the e2e project `apps/<name>-e2e/`

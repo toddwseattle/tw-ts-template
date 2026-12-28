@@ -32,7 +32,7 @@ for why it's held below 6.1).
 - `no-restricted-imports` in `packages/**` blocks Node built-ins at the lint level
 - TypeScript's missing `@types/node` catches the same at the type level (two-layer defence)
 
-**Vitest 4** for all test environments.
+**Vitest 5** for all test environments.
 
 - `environment: 'jsdom'` for `apps/web`
 - `environment: 'node'` for `apps/cli` and `packages/*`
