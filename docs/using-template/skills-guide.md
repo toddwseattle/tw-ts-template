@@ -126,10 +126,9 @@ Playwright project can reach it before writing e2e tests.
 
 ### What the skill does
 
-1. Runs `pnpm run verify` (typecheck → build → test)
+1. Runs `pnpm run verify` (lint → typecheck → build → test:coverage → test:smoke)
 2. If that fails, runs each step individually to identify which layer broke
-3. Checks lint separately (`pnpm run lint`)
-4. Reports pass/fail per package with actionable next steps
+3. Reports pass/fail per package with actionable next steps
 
 ### Primary command
 

@@ -9,7 +9,8 @@ checks pass before a PR.
 pnpm run verify
 ```
 
-Runs in order: `pnpm run typecheck` → `pnpm run build` → `pnpm -r test`
+Runs in order: `lint` → `typecheck` → `build` → `test:coverage` → `test:smoke`. This is the
+same command CI runs; CI also runs the Playwright suite as a separate job.
 
 Build order matters: `shared-types` must build before `web` and `cli`.
 

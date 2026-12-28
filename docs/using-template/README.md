@@ -27,6 +27,6 @@ any AI assistant aligned to the workspace conventions without repeated re-briefi
 ## The three most important habits
 
 1. **Write a story spec before writing code.** See [story-creation.md](story-creation.md).
-2. **Run `pnpm verify` before any PR.** It runs typecheck + build + test in order.
+2. **Run `pnpm verify` before any PR.** It is the same gate CI runs.
 3. **Use skills for structural changes** (new packages, Astro apps, workspace links).
    Skills carry the full wiring checklist so nothing gets missed.

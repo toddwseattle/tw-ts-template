@@ -12,13 +12,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html', 'lcov'],
-      exclude: [
-        'node_modules/',
-        'src/test/',
-        '**/*.d.ts',
-        '**/*.config.*',
-        'src/main.tsx',
-      ],
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/test/', '**/*.d.ts', '**/*.test.{ts,tsx}', 'src/main.tsx'],
       thresholds: {
         statements: 70,
         branches: 70,
