@@ -1,175 +1,47 @@
 ---
 name: add-library
-description: Scaffold a new shared package in packages/. Wires path alias, ESLint scope, tsconfig, Vitest, and pnpm workspace linking.
-argument-hint: 'Required: package name and type. Example: "analytics universal" or "firestore-client node-only"'
+description: Create a shared package in packages/ or connect one to an app. Use when code needs to be shared between apps, or when an @tmpl/* import can't be found.
+argument-hint: 'Package name and type, e.g. "analytics universal" or "db-client node-only"'
 ---
 
 # Add Library
 
-Creates a new package in `packages/<name>/` and wires it into the workspace.
+## 1. Choose a type
 
-## Package types
+| Type           | Runs in          | Node built-ins | Use for                                |
+| -------------- | ---------------- | -------------- | -------------------------------------- |
+| `universal`    | Browser and Node | Blocked        | Types, schemas, pure logic             |
+| `node-only`    | Node             | Allowed        | Database clients, file I/O             |
+| `browser-only` | Browser          | Blocked        | DOM utilities, React component library |
 
-| Type           | Vitest env | Node built-ins     | Use for                                          |
-| -------------- | ---------- | ------------------ | ------------------------------------------------ |
-| `universal`    | `node`     | ❌ (ESLint blocks) | Types, schemas, pure utils — browser + Node safe |
-| `node-only`    | `node`     | ✅ allowed         | Server utilities, DB clients, file I/O           |
-| `browser-only` | `jsdom`    | ❌ (ESLint blocks) | React component libraries, DOM utilities         |
+If the code is only types or schemas, add it to `packages/shared-types` instead.
 
-## Steps
-
-### 1. Gather inputs
-
-Ask if not provided:
-
-- Package name (kebab-case, becomes `@tmpl/<name>`)
-- Package type: `universal`, `node-only`, or `browser-only`
-- Does it need Zod? (default: no, unless it's a types/schema package)
-
-### 2. Create directory structure
+## 2. Create it
 
 ```bash
-mkdir -p packages/<name>/src/lib
+pnpm add-library <name> <type> [--zod]
 ```
 
-### 3. Write `packages/<name>/package.json`
+The script copies its configuration from `packages/shared-types`, so versions and compiler
+settings match. It also adds the path alias to `tsconfig.base.json`, exempts `node-only`
+packages from the ESLint built-ins rule, and installs.
 
-```json
-{
-  "name": "@tmpl/<name>",
-  "version": "0.0.1",
-  "type": "module",
-  "exports": { ".": "./src/index.ts" },
-  "scripts": {
-    "build": "vite build",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage",
-    "typecheck": "tsc --noEmit"
-  },
-  "devDependencies": {
-    "@vitest/coverage-v8": "^4.1.10",
-    "vite": "^8.1.4",
-    "vitest": "^4.1.10"
-  }
-}
-```
+For React components, also add `react` as a peer dependency, `@types/react` as a dev
+dependency, and `"jsx": "react-jsx"` to both of the package's tsconfigs.
 
-Add `"zod": "^4.4.3"` to `dependencies` if Zod requested.
-Add `"@types/node": "^24.13.3"` to `devDependencies` if `node-only` (match the root `engines.node` major).
-
-### 4. Write `packages/<name>/tsconfig.json`
-
-```json
-{
-  "extends": "../../tsconfig.base.json",
-  "compilerOptions": {
-    "lib": ["ESNext"],
-    "types": [], // Add "node" if node-only
-    "outDir": "dist",
-    "declaration": true,
-    "declarationDir": "dist"
-  },
-  "include": ["src"]
-}
-```
-
-For `node-only`: set `"types": ["node"]`.
-For `browser-only`: add `"lib": ["DOM", "DOM.Iterable", "ESNext"]`.
-
-### 5. Write `packages/<name>/vite.config.ts`
-
-```ts
-/// <reference types="vitest/config" />
-import { resolve } from 'path';
-import { defineConfig } from 'vite';
-
-export default defineConfig({
-  build: {
-    lib: {
-      entry: resolve(__dirname, 'src/index.ts'),
-      formats: ['es'],
-      fileName: 'index',
-    },
-    rollupOptions: { external: ['zod'] }, // list peer deps
-    outDir: 'dist',
-  },
-  test: {
-    globals: true,
-    environment: 'node', // or 'jsdom' for browser-only
-    coverage: {
-      provider: 'v8',
-      include: ['src/**/*.{ts,tsx}'],
-      exclude: ['**/*.test.{ts,tsx}'],
-      thresholds: { statements: 70, branches: 70, functions: 70, lines: 70 },
-    },
-  },
-});
-```
-
-### 6. Write stub source files
-
-`packages/<name>/src/index.ts`:
-
-```ts
-export * from './lib/<name>';
-```
-
-`packages/<name>/src/lib/<name>.ts` — minimal typed stub with one exported function + test.
-
-### 7. Add path alias to `tsconfig.base.json`
-
-Open `tsconfig.base.json` and add to `compilerOptions.paths`:
-
-```json
-"@tmpl/<name>": ["./packages/<name>/src/index.ts"],
-"@tmpl/<name>/*": ["./packages/<name>/src/*"]
-```
-
-### 8. Update ESLint (node-only packages only)
-
-For `node-only` packages, add an override to `eslint.config.cjs` that **allows** Node imports
-in `packages/<name>/**` by adding this **after** the shared `no-restricted-imports` block (the last match wins, so an
-earlier entry has no effect):
-
-```js
-{ files: ['packages/<name>/**/*.ts'], rules: { 'no-restricted-imports': 'off' } }
-```
-
-### 9. Install and link
+## 3. Connect it to an app
 
 ```bash
-pnpm install
+pnpm --filter <app> add @tmpl/<name>@workspace:*
 ```
 
-pnpm will automatically link the new package because it matches `packages/*` in
-`pnpm-workspace.yaml`. Any app that declares `"@tmpl/<name>": "workspace:*"` in its
-`package.json` can now import it.
+Declare it even though the path alias lets TypeScript resolve the import without it. The
+bundler needs the real link.
 
-### 10. Write `packages/<name>/AGENTS.md`
+## 4. Finish
 
-```markdown
-# AGENTS.md — @tmpl/<name>
+Replace the stub in `src/lib/` and its test, and fill in the package's `AGENTS.md` with rules a
+reader couldn't guess from the code. Then run `pnpm verify`.
 
-Type: <type> | Vitest env: <env> | Node built-ins: <yes/no>
-
-## Rules
-
-- <list key invariants, what callers can rely on>
-- <list what this package must never do — e.g. "never import Node built-ins">
-
-## Commands
-
-- `pnpm --filter <name> test` — run tests
-- `pnpm --filter <name> build` — build to dist/
-- `pnpm --filter <name> typecheck` — type-check
-```
-
-## Done Criteria
-
-- [ ] `packages/<name>/` directory created with all files
-- [ ] Path alias added to `tsconfig.base.json`
-- [ ] `pnpm install` succeeds
-- [ ] `pnpm --filter <name> typecheck` passes
-- [ ] `pnpm --filter <name> test` passes
-- [ ] For `universal` packages: `eslint packages/<name>/src` passes (no Node built-in errors)
+If an import can't be found, check that the consumer declares the package, that the alias in
+`tsconfig.base.json` matches the package's `name`, and that `pnpm install` has run.
