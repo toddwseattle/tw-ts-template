@@ -1,169 +1,191 @@
 ---
 name: add-astro-app
-description: Scaffold an Astro 5 site in apps/<name>/ with React islands, Tailwind CSS 4, Vitest, and a paired Playwright e2e project in apps/<name>-e2e/.
+description: Scaffold an Astro site in apps/<name>/ with React islands, Tailwind CSS 4, Vitest, and a paired Playwright e2e project in apps/<name>-e2e/.
 argument-hint: 'Required: app name. Example: "marketing-site" or "docs"'
 ---
 
 # Add Astro App
 
-Creates `apps/<name>/` (Astro 5 + React 19 + Tailwind CSS 4) and `apps/<name>-e2e/`
-(Playwright) as a matched pair.
+Creates `apps/<name>/` (Astro + React 19 + Tailwind CSS 4) and `apps/<name>-e2e/`
+(Playwright) as a matched pair. Last tested end to end with Astro 7.5.
+
+Tailwind 4 is wired through `@tailwindcss/vite`. Do not install `@astrojs/tailwind`: it is
+deprecated and only supports Tailwind 3.
 
 ## Steps
 
-### 1. Scaffold the Astro project
+### 1. Write the project files
 
-From the repo root:
-
-```bash
-pnpm create astro@latest apps/<name> -- --template minimal --typescript strict --no-install --no-git
-```
-
-Then update the generated tsconfig to extend the base:
+`apps/<name>/package.json` (dependencies are added in step 2):
 
 ```json
-// apps/<name>/tsconfig.json
 {
-  "extends": "../../tsconfig.base.json",
-  "compilerOptions": {
-    "jsx": "react-jsx",
-    "jsxImportSource": "react",
-    "strictNullChecks": true,
-    "allowJs": true,
-    "types": ["vitest/globals", "@testing-library/jest-dom"]
-  },
-  "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "node_modules"]
+  "name": "<name>",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "astro check"
+  }
 }
 ```
 
-### 2. Install integrations
-
-```bash
-pnpm --filter <name> add astro @astrojs/react @astrojs/tailwind @astrojs/sitemap react react-dom tailwindcss
-pnpm --filter <name> add -D @types/react @types/react-dom vitest @vitest/coverage-v8 @testing-library/react @testing-library/jest-dom jsdom prettier prettier-plugin-astro
-```
-
-### 3. Update `astro.config.mjs`
+`apps/<name>/astro.config.mjs`:
 
 ```js
-import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
-import tailwind from '@astrojs/tailwind';
 import sitemap from '@astrojs/sitemap';
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from 'astro/config';
 
 export default defineConfig({
   site: 'https://example.com', // update
-  integrations: [react(), tailwind({ applyBaseStyles: false }), sitemap()],
+  integrations: [react(), sitemap()],
+  vite: { plugins: [tailwindcss()] },
 });
 ```
 
-### 4. Create `apps/<name>/vitest.config.ts`
+`apps/<name>/tsconfig.json`:
+
+```json
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["DOM", "DOM.Iterable", "ESNext"],
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "types": ["vitest/globals"]
+  },
+  "include": [".astro/types.d.ts", "src"]
+}
+```
+
+`apps/<name>/vitest.config.ts`:
 
 ```ts
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite';
+import { getViteConfig } from 'astro/config';
 
-export default defineConfig({
+export default getViteConfig({
   test: {
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     coverage: {
       provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/test/', '**/*.d.ts', '**/*.test.{ts,tsx}'],
       thresholds: { statements: 70, branches: 70, functions: 70, lines: 70 },
     },
   },
 });
 ```
 
-Add `src/test/setup.ts`:
+`apps/<name>/src/test/setup.ts`:
 
 ```ts
 import '@testing-library/jest-dom';
 ```
 
-Add to `package.json` scripts:
-
-```json
-"test": "vitest run",
-"test:watch": "vitest",
-"test:coverage": "vitest run --coverage",
-"typecheck": "astro check"
-```
-
-### 5. Create `apps/<name>/src/index.css`
+`apps/<name>/src/index.css`:
 
 ```css
 @import 'tailwindcss';
 ```
 
-Import in `src/layouts/Base.astro`.
+`apps/<name>/src/layouts/Base.astro`:
 
-### 6. Create the e2e project `apps/<name>-e2e/`
+```astro
+---
+import '../index.css';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+```
+
+Then add:
+
+- `src/pages/index.astro` — wraps an `<h1>` in `Base`
+- `src/components/<Island>.tsx` — one small interactive React component, rendered from the
+  page with `client:load`, plus a colocated `<Island>.test.tsx`. The coverage gate needs at
+  least one tested component.
+
+### 2. Install dependencies
+
+Let pnpm resolve current versions, except for the two pinned ranges: TypeScript has a
+ceiling (ADR 0002), and Vitest must match the other packages.
 
 ```bash
-mkdir -p apps/<name>-e2e/src
+pnpm --filter <name> add astro @astrojs/react @astrojs/sitemap react react-dom
+pnpm --filter <name> add -D @astrojs/check typescript@^6.0.3 tailwindcss @tailwindcss/vite \
+  @types/react @types/react-dom vitest@^4.1.10 @vitest/coverage-v8@^4.1.10 jsdom \
+  @testing-library/react @testing-library/user-event @testing-library/jest-dom
 ```
 
-`apps/<name>-e2e/package.json`:
+### 3. Create the e2e project `apps/<name>-e2e/`
 
-```json
-{
-  "name": "<name>-e2e",
-  "private": true,
-  "scripts": {
-    "e2e": "playwright test",
-    "e2e:ui": "playwright test --ui"
-  },
-  "devDependencies": { "@playwright/test": "^1.50.0" }
-}
-```
+Copy `package.json`, `tsconfig.json` and `playwright.config.ts` from `apps/web-e2e/`, then:
 
-`apps/<name>-e2e/playwright.config.ts`:
+- `package.json` — set `name` to `<name>-e2e`
+- `playwright.config.ts` — use port `4321`, and set `webServer.command` to
+  `pnpm --filter <name> dev --ignore-lock`
 
-```ts
-import { defineConfig, devices } from '@playwright/test';
+`--ignore-lock` matters: when Astro detects an AI agent it moves `astro dev` to the
+background, and Playwright then fails with "webServer exited early".
 
-const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:4321';
+Add `src/homepage.spec.ts` that checks the heading is visible and that the React island
+responds to a click (this proves hydration works).
 
-export default defineConfig({
-  testDir: './src',
-  retries: process.env.CI ? 2 : 0,
-  use: { baseURL, trace: 'on-first-retry' },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: {
-    command: 'pnpm --filter <name> dev',
-    url: baseURL,
-    reuseExistingServer: !process.env.CI,
-  },
-});
-```
+### 4. Wire into the workspace
 
-Add `apps/<name>-e2e/src/homepage.spec.ts` with a heading-visibility test.
+- Root `package.json` — append `&& pnpm --filter <name> build` to `build`
+- `.gitignore` and `.prettierignore` — add `.astro/`
+- `eslint.config.cjs` — add `'**/.astro/'` to `ignores`
+- `.github/workflows/ci.yml` — add `pnpm --filter <name>-e2e e2e` to the `e2e` job
 
-### 7. Add Astro-specific AGENTS.md
+### 5. Add `apps/<name>/AGENTS.md`
 
-Create `apps/<name>/AGENTS.md` covering:
-
-- Astro-first decision tree (HTML/CSS → `.astro`; interactivity → React + `client:*`)
-- Content Collections schema location
+- Astro first: HTML/CSS in `.astro`; React with `client:*` only for interactivity
 - No browser APIs in `.astro` frontmatter
 - `<Image />` from `astro:assets` for all images
-- Tailwind CSS 4: `@import "tailwindcss"` only
+- Content Collections schema location, if used
 
-### 8. Run install and verify
+### 6. Verify
 
 ```bash
 pnpm install
-pnpm --filter <name> typecheck
-pnpm --filter <name> test
-pnpm --filter <name> build
+pnpm verify
+pnpm --filter <name>-e2e e2e
 ```
+
+If `astro check` fails with `Cannot find package '@emnapi/core'`, the incremental install
+missed a package that is in the lockfile. Delete the root and workspace `node_modules`
+directories and run `pnpm install` again.
 
 ## Done Criteria
 
-- [ ] `apps/<name>/` builds without errors (`astro check` + `astro build`)
-- [ ] `apps/<name>-e2e/` Playwright config points at correct port
-- [ ] `pnpm --filter <name> test` passes
-- [ ] `pnpm --filter <name>-e2e e2e` can reach the dev server
+- [ ] `pnpm verify` passes with the new app included in the root `build`
+- [ ] `pnpm --filter <name>-e2e e2e` passes
+- [ ] Tailwind classes appear in the built CSS under `apps/<name>/dist/`
