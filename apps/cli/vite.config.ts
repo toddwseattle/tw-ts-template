@@ -1,6 +1,26 @@
 /// <reference types="vitest/config" />
+import { readFileSync } from 'fs';
+import { builtinModules } from 'module';
 import { resolve } from 'path';
 import { defineConfig } from 'vite';
+
+// Only Node built-ins and this package's own published dependencies resolve from dist/
+// at runtime. Everything else must be bundled: workspace packages, and whatever they
+// depend on (e.g. zod via shared-types).
+const { dependencies } = JSON.parse(
+  readFileSync(resolve(__dirname, 'package.json'), 'utf8'),
+) as { dependencies: Record<string, string> };
+
+const runtimeModules = [
+  ...builtinModules,
+  ...Object.keys(dependencies).filter(
+    (name) => !dependencies[name].startsWith('workspace:'),
+  ),
+];
+
+const isExternal = (id: string): boolean =>
+  id.startsWith('node:') ||
+  runtimeModules.some((name) => id === name || id.startsWith(`${name}/`));
 
 export default defineConfig({
   build: {
@@ -9,11 +29,7 @@ export default defineConfig({
       formats: ['es'],
       fileName: 'main',
     },
-    rollupOptions: {
-      // Externalize everything except local files and workspace packages
-      external: (id: string) =>
-        !id.startsWith('.') && !id.startsWith('/') && !id.startsWith('@tmpl'),
-    },
+    rollupOptions: { external: isExternal },
     target: 'node22',
     outDir: 'dist',
   },
@@ -23,7 +39,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html', 'lcov'],
-      exclude: ['node_modules/', '**/*.d.ts', '**/*.config.*', 'src/main.ts'],
+      include: ['src/**/*.ts'],
+      exclude: ['**/*.d.ts', '**/*.test.ts', 'src/main.ts'],
       thresholds: {
         statements: 70,
         branches: 70,

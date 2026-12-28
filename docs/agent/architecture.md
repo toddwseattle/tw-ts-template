@@ -48,7 +48,7 @@ Replace all occurrences of `@tmpl` with your project scope:
 - `tsconfig.base.json` → `paths`
 - `packages/shared-types/package.json` → `name`
 - `apps/web/package.json` and `apps/cli/package.json` → `dependencies`
-- `apps/cli/vite.config.ts` → `external` function (the `@tmpl` check)
+- `*.ts` source files → imports from `@tmpl/*`
 - `.github/copilot-instructions.md` → instructions text
 
 ## ADRs
