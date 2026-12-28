@@ -13,7 +13,7 @@ Use when building or modifying `apps/web/`.
 3. Use named exports. Use `@tmpl/shared-types` for any shared data shapes.
 4. Write colocated tests (`Foo.test.tsx` next to `Foo.tsx`). Follow `.github/test-instructions.md`.
 5. Use Tailwind CSS 4 classes. No inline styles.
-6. Before finishing: `pnpm --filter web lint` → `pnpm --filter web typecheck` → `pnpm --filter web test`.
+6. Before finishing: `pnpm eslint apps/web` → `pnpm --filter web typecheck` → `pnpm --filter web test`.
 
 ## Guardrails
 

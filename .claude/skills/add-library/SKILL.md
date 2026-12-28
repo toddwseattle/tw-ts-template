@@ -99,6 +99,8 @@ export default defineConfig({
     environment: 'node', // or 'jsdom' for browser-only
     coverage: {
       provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['**/*.test.{ts,tsx}'],
       thresholds: { statements: 70, branches: 70, functions: 70, lines: 70 },
     },
   },
@@ -127,7 +129,8 @@ Open `tsconfig.base.json` and add to `compilerOptions.paths`:
 ### 8. Update ESLint (node-only packages only)
 
 For `node-only` packages, add an override to `eslint.config.cjs` that **allows** Node imports
-in `packages/<name>/**` by adding an exception before the shared `no-restricted-imports` block:
+in `packages/<name>/**` by adding this **after** the shared `no-restricted-imports` block (the last match wins, so an
+earlier entry has no effect):
 
 ```js
 { files: ['packages/<name>/**/*.ts'], rules: { 'no-restricted-imports': 'off' } }

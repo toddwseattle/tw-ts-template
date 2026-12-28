@@ -18,7 +18,7 @@ Use when adding types, schemas, or pure utilities to `packages/shared-types/`.
 3. Write tests in `src/lib/<name>.test.ts` — Vitest with `environment: 'node'`.
 4. Run ESLint to confirm no Node built-ins slipped in:
    ```bash
-   pnpm run lint -- packages/shared-types/src/
+   pnpm eslint packages/shared-types
    ```
 5. Before finishing: `pnpm --filter shared-types typecheck` → `pnpm --filter shared-types test`.
 
