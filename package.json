@@ -15,8 +15,11 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "lint:format": "prettier --write \"**/*.{js,jsx,ts,tsx,css,md,json}\"",
-    "verify": "pnpm run lint && pnpm run typecheck && pnpm run build && pnpm run test:coverage && pnpm run test:smoke",
-    "test:scripts": "node --test scripts/add-library.test.mjs",
+    "check": "pnpm run \"/^(lint|typecheck|test)$/\"",
+    "verify": "pnpm run lint && pnpm run typecheck && pnpm run build && pnpm run test:coverage && pnpm run test:smoke && pnpm run test:hooks",
+    "test:hooks": "node --test .claude/hooks/hooks.test.mjs",
+    "test:scripts": "node --test \"scripts/*.test.mjs\"",
+    "init-scope": "node scripts/init-scope.mjs",
     "add-library": "node scripts/add-library.mjs",
     "prepare": "husky"
   },

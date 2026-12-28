@@ -1,56 +1,29 @@
 // Creates one package of each type in a copy of the repo, adds realistic code, and runs the
 // repo's own checks on the result.
 import assert from 'node:assert/strict';
-import { execFile, execFileSync, spawnSync } from 'node:child_process';
-import {
-  cpSync,
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
-import { tmpdir } from 'node:os';
+import { execFile } from 'node:child_process';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
-const root = fileURLToPath(new URL('..', import.meta.url));
-const template = readFileSync(join(root, 'packages/shared-types/package.json'), 'utf8');
-const scope = JSON.parse(template).name.split('/')[0];
-let copy;
+import { copyRepo } from './copy-repo.mjs';
 
-const run = (command, ...args) =>
-  spawnSync(command, args, {
-    cwd: copy,
-    encoding: 'utf8',
-    shell: process.platform === 'win32',
-  });
-
-function succeeds(command, ...args) {
-  const { status, stdout, stderr } = run(command, ...args);
-  assert.equal(status, 0, `${command} ${args.join(' ')}\n${stdout}${stderr}`);
-}
-
-const write = (path, lines) => writeFileSync(join(copy, path), `${lines.join('\n')}\n`);
+let repo;
+let scope;
+const run = (...args) => repo.run(...args);
+const succeeds = (...args) => repo.succeeds(...args);
+const write = (path, lines) =>
+  writeFileSync(join(repo.dir, path), `${lines.join('\n')}\n`);
 
 before(() => {
-  copy = mkdtempSync(join(tmpdir(), 'add-library-'));
-  const args = ['ls-files', '--cached', '--others', '--exclude-standard', '-z'];
-  const files = execFileSync('git', args, { cwd: root, encoding: 'utf8' }).split('\0');
-  for (const file of files) {
-    if (file && existsSync(join(root, file))) cpSync(join(root, file), join(copy, file));
-  }
-
-  succeeds('node', '--check', 'scripts/add-library.mjs');
-  succeeds(
-    'pnpm',
-    'install',
-    '--frozen-lockfile',
-    '--prefer-offline',
-    '--ignore-scripts',
+  repo = copyRepo();
+  const template = readFileSync(
+    join(repo.dir, 'packages/shared-types/package.json'),
+    'utf8',
   );
+  scope = JSON.parse(template).name.split('/')[0];
+
   succeeds('pnpm', 'add-library', 'date-utils', 'universal', '--zod');
   succeeds('pnpm', 'add-library', 'db-client', 'node-only');
   succeeds('pnpm', 'add-library', 'ui-kit', 'browser-only');
@@ -83,10 +56,10 @@ before(() => {
   ]);
 });
 
-after(() => rmSync(copy, { recursive: true, force: true }));
+after(() => repo?.remove());
 
 test('new packages pass lint, typecheck and coverage', async () => {
-  const options = { cwd: copy, shell: process.platform === 'win32', maxBuffer: 1e8 };
+  const options = { cwd: repo.dir, shell: process.platform === 'win32', maxBuffer: 1e8 };
   const check = (script) => promisify(execFile)('pnpm', [script], options);
   await Promise.all(['lint', 'typecheck', 'test:coverage'].map(check));
 });
@@ -100,7 +73,7 @@ test('only node-only packages may import Node built-ins', () => {
     const file = `packages/${name}/src/lib/probe.ts`;
     write(file, ["import 'node:path';"]);
     assert.equal(run('pnpm', 'eslint', file).status, status, name);
-    rmSync(join(copy, file));
+    rmSync(join(repo.dir, file));
   }
 });
 
@@ -117,7 +90,7 @@ test('coverage fails on an untested .tsx file', () => {
   const { status, stdout, stderr } = run('pnpm', '--filter', 'ui-kit', 'test:coverage');
   assert.notEqual(status, 0);
   assert.match(stdout + stderr, /does not meet global threshold/);
-  rmSync(join(copy, file));
+  rmSync(join(repo.dir, file));
 });
 
 test('an app can bundle a package that uses Node built-ins', () => {

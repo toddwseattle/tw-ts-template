@@ -5,6 +5,9 @@ updates:
     schedule:
       interval: weekly
     groups:
+      # These must have matching versions, or React refuses to start
+      react:
+        patterns: [react, react-dom, '@types/react', '@types/react-dom']
       # Majors get their own PR so one incompatible bump can't block the rest
       dev-dependencies:
         patterns: ['*']

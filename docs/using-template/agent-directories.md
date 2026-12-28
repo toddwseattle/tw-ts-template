@@ -10,6 +10,8 @@ The reasoning is in [ADR 0003](../agent/decisions/0003-agent-instructions.md).
 | `.github/copilot-instructions.md`          | Points GitHub Copilot to `AGENTS.md`                               |
 | `.claude/skills/`                          | Step-by-step procedures                                            |
 | `.claude/agents/reviewer.md`               | Independent review of a finished change                            |
+| `.claude/settings.json`                    | Pre-approved commands, protected files and hooks                   |
+| `.claude/hooks/`                           | Scripts the hooks run, with tests (`pnpm test:hooks`)              |
 | `docs/agent/stories/`                      | Story specs: what to build and how it will be judged               |
 | `docs/agent/decisions/`                    | ADRs: why things are the way they are                              |
 
@@ -26,6 +28,19 @@ can name one:
 > Reduce the duplication in apps/web/src/components      (cleanup-hotspots)
 > Have the reviewer agent check this against the story
 ```
+
+## What runs automatically in Claude Code
+
+- **Routine checks don't ask.** `pnpm verify` and the lint, typecheck, build and test commands
+  are pre-approved once you trust the folder. Rules match the exact command, because extra
+  arguments can write or delete files. Add new packages to the list in `.claude/settings.json`.
+- **Local secrets are off limits.** Claude can't open `.env`, `.env.local` or `.env.*.local`.
+  This covers its file tools and common shell commands, not a script that opens the file.
+- **Edited files are formatted** with Prettier.
+- **Code is checked before Claude finishes.** If code has uncommitted changes, lint and
+  typecheck run, and Claude gets one chance to fix any errors.
+- **The reviewer can't easily change your work.** A hook blocks commits, pushes, checkouts,
+  installs and in-place edits. It guards against mistakes; it isn't a sandbox.
 
 ## Changing it
 
