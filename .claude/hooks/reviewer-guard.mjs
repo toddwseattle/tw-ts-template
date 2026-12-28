@@ -22,7 +22,7 @@ const GIT_MIXED = {
 const GIT_VALUE_OPTIONS = ['-C', '-c', '--git-dir', '--work-tree', '--namespace'];
 
 const PACKAGE_WRITES = new Set(
-  `add add-library ci dedupe i import install link lint:fix lint:format patch prune publish
+  `add add-library ci dedupe i import init-scope install link lint:fix lint:format patch prune publish
    remove rm un uninstall unlink up update upgrade version`.split(/\s+/),
 );
 const PACKAGE_VALUE_OPTIONS = ['--filter', '-F', '--dir', '-C', '--prefix'];

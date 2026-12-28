@@ -56,7 +56,7 @@ before(() => {
   ]);
 });
 
-after(() => repo.remove());
+after(() => repo?.remove());
 
 test('new packages pass lint, typecheck and coverage', async () => {
   const options = { cwd: repo.dir, shell: process.platform === 'win32', maxBuffer: 1e8 };

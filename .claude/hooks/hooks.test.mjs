@@ -178,6 +178,7 @@ describe('reviewer-guard', () => {
     'pnpm run lint:fix',
     'pnpm --filter web add left-pad',
     'pnpm install',
+    'pnpm init-scope @acme',
     'gh pr merge 12',
   ]) {
     test(`blocks: ${JSON.stringify(command)}`, () => assert.equal(run(command), 2));

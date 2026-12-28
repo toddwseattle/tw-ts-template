@@ -6,42 +6,61 @@ import { after, before, test } from 'node:test';
 
 import { copyRepo } from './copy-repo.mjs';
 
+const NEW = '@zz-renamed';
 let repo;
-let oldScope;
+let old;
 const read = (path) => readFileSync(join(repo.dir, path), 'utf8');
+const write = (path, text) => writeFileSync(join(repo.dir, path), text);
+
+// Every file outside node_modules, by path
+function snapshot() {
+  const entries = readdirSync(repo.dir, { recursive: true, withFileTypes: true });
+  const files = entries
+    .filter((entry) => entry.isFile() && !entry.parentPath.includes('node_modules'))
+    .map((entry) => join(entry.parentPath, entry.name));
+  return Object.fromEntries(files.map((file) => [file, readFileSync(file, 'latin1')]));
+}
 
 before(() => {
   repo = copyRepo();
-  oldScope = JSON.parse(read('packages/shared-types/package.json')).name.split('/')[0];
-  writeFileSync(
-    join(repo.dir, 'notes.md'),
-    `${oldScope}/a, ${oldScope}-other/b, me${oldScope}.com\n`,
-  );
+  old = JSON.parse(read('packages/shared-types/package.json')).name.split('/')[0];
+  write('notes.md', `${old}/a, ${old}-other/b, me${old}.com\n`);
+  write('Dockerfile', `RUN pnpm --filter ${old}/api build\n`);
+  write('index.astro', `---\nimport { a } from '${old}/a';\n---\n`);
+  write('print.css', '@media print {\n}\n');
+  write('data.bin', `\0${old}/a`);
+  write('AGENTS.md', read('AGENTS.md').replaceAll('\n', '\r\n')); // A Windows checkout
 });
-after(() => repo.remove());
+after(() => repo?.remove());
 
-test('refuses a bad scope, or one that a dependency uses, without changing anything', () => {
-  for (const args of [[], ['acme'], ['@Acme'], ['@acme/web'], ['@types']]) {
-    assert.equal(repo.run('pnpm', 'init-scope', ...args).status, 1, args.join(' '));
+test('refuses a bad scope, or one already in use, without changing anything', () => {
+  const start = snapshot();
+  for (const [args, message] of [
+    [[], /Usage/],
+    [['acme'], /Usage/],
+    [['@Acme'], /Usage/],
+    [['@acme/web'], /Usage/],
+    [['@types'], /already means something else in pnpm-lock.yaml/],
+    [['@media'], /already means something else in print.css/],
+  ]) {
+    const { status, stderr } = repo.run('pnpm', 'init-scope', ...args);
+    assert.equal(status, 1, args.join(' '));
+    assert.match(stderr, message);
   }
-  assert.match(read('packages/shared-types/package.json'), new RegExp(`"${oldScope}/`));
+  assert.deepEqual(snapshot(), start);
 });
 
 test('renames every use of the scope', () => {
-  repo.succeeds('pnpm', 'init-scope', '@zz-renamed');
+  repo.succeeds('pnpm', 'init-scope', NEW);
 
-  assert.equal(
-    read('notes.md'),
-    `@zz-renamed/a, ${oldScope}-other/b, me${oldScope}.com\n`,
-    'leaves longer scopes and email addresses alone',
-  );
+  assert.equal(read('notes.md'), `${NEW}/a, ${old}-other/b, me${old}.com\n`);
+  assert.equal(read('Dockerfile'), `RUN pnpm --filter ${NEW}/api build\n`);
+  assert.equal(read('data.bin'), `\0${old}/a`);
   assert.doesNotMatch(read('AGENTS.md'), /First use/);
 
-  const leftovers = readdirSync(repo.dir, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile() && !entry.parentPath.includes('node_modules'))
-    .map((entry) => join(entry.parentPath, entry.name))
-    .filter((file) => !file.endsWith('notes.md'))
-    .filter((file) => readFileSync(file, 'utf8').includes(`${oldScope}/`));
+  const leftovers = Object.entries(snapshot())
+    .filter(([file, text]) => !file.endsWith('data.bin') && text.includes(`${old}/`))
+    .map(([file]) => file);
   assert.deepEqual(leftovers, []);
 });
 
@@ -52,5 +71,17 @@ test('the renamed repo passes its checks and builds', () => {
 });
 
 test('does nothing when run again with the same scope', () => {
-  assert.match(repo.succeeds('pnpm', 'init-scope', '@zz-renamed'), /already @zz-renamed/);
+  const start = snapshot();
+  assert.match(repo.succeeds('pnpm', 'init-scope', NEW), /already @zz-renamed/);
+  assert.deepEqual(snapshot(), start);
+});
+
+test('says how to finish when a follow-up step fails', () => {
+  const pkg = JSON.parse(read('package.json'));
+  pkg.devDependencies.missing = 'file:./does-not-exist.tgz';
+  write('package.json', JSON.stringify(pkg));
+  // Not through pnpm, which would stop first because dependencies are out of date
+  const { status, stderr } = repo.run('node', 'scripts/init-scope.mjs', '@zz-again');
+  assert.equal(status, 1);
+  assert.match(stderr, /Every file now uses @zz-again[^]*pnpm install[^]*pnpm lint:fix/);
 });

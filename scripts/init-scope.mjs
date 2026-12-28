@@ -4,9 +4,10 @@ import { existsSync, lstatSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const USAGE = 'Usage: pnpm init-scope @your-scope';
-const TEXT = /\.(astro|cjs|css|html|js|json|jsx|md|mdx|mjs|mts|ts|tsx|ya?ml)$/;
-const CODE = /\.(cjs|js|jsx|mjs|ts|tsx)$/;
+const USAGE = `Usage: pnpm init-scope @your-scope
+Use lowercase letters, digits and hyphens.`;
+const CODE = /\.[cm]?[jt]sx?$/;
+const LOCKFILE = 'pnpm-lock.yaml';
 const SKIP = ['node_modules', 'dist', 'coverage', '.git'];
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -19,9 +20,10 @@ function fail(message) {
 function run(...args) {
   const options = { cwd: root, stdio: 'inherit', shell: process.platform === 'win32' };
   if (spawnSync('pnpm', args, options).status !== 0) {
-    fail(
-      `The scope was renamed, but \`pnpm ${args[0]}\` failed. Fix the cause and rerun it.`,
-    );
+    fail(`\nEvery file now uses ${to}, but a follow-up step failed. Fix the error above, then run:
+  pnpm install --no-frozen-lockfile
+  pnpm lint:fix
+  pnpm lint:format`);
   }
 }
 
@@ -33,50 +35,73 @@ function walk(dir) {
   });
 }
 
-// Git knows which files are ours. A copy of the template may not be a git repository yet.
+// Git knows which files are ours, unless the template was copied and isn't in a repository yet,
+// or is in a folder that an outer repository ignores
 function listFiles() {
   try {
     const args = ['ls-files', '--cached', '--others', '--exclude-standard', '-z'];
     const options = { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] };
-    return execFileSync('git', args, options).split('\0').filter(Boolean);
+    const files = execFileSync('git', args, options).split('\0').filter(Boolean);
+    if (files.includes('package.json')) return files;
   } catch {
-    return walk('.');
+    // Not a git repository
   }
+  return walk('.');
 }
+
+// The scope as a whole word: not part of a longer scope or an email address
+const wholeWord = (scope) => new RegExp(`(?<![\\w.@-])${scope}(?![\\w-]|\\.\\w)`, 'g');
 
 const [to, ...extra] = process.argv.slice(2);
 if (!/^@[a-z0-9][a-z0-9-]*$/.test(to ?? '') || extra.length > 0) fail(USAGE);
 
-const read = (path) => readFileSync(join(root, path), 'utf8');
-const [from] = JSON.parse(read('packages/shared-types/package.json')).name.split('/');
+const texts = new Map();
+for (const path of listFiles()) {
+  const file = join(root, path);
+  if (!existsSync(file) || !lstatSync(file).isFile()) continue;
+  const content = readFileSync(file);
+  if (!content.includes(0)) texts.set(path, content.toString('utf8')); // Skips binary files
+}
+
+const scopes = new Set();
+for (const [path, text] of texts) {
+  if (!/^packages[\\/][^\\/]+[\\/]package\.json$/.test(path)) continue;
+  const { name = '' } = JSON.parse(text);
+  if (name.startsWith('@')) scopes.add(name.split('/')[0]);
+}
+if (scopes.size !== 1) {
+  fail(
+    `Expected the packages in packages/ to share one scope, but found: ${[...scopes].join(', ') || 'none'}`,
+  );
+}
+const [from] = scopes;
 if (from === to) {
   console.log(`The scope is already ${to}.`);
   process.exit(0);
 }
-// Sharing a scope with a dependency would make a later rename change that dependency too
-if (read('pnpm-lock.yaml').includes(`${to}/`)) {
-  fail(`${to} is the scope of an npm package this repo uses. Choose another.`);
+// Otherwise a later rename would also change that dependency or CSS rule, such as @media
+for (const [path, text] of texts) {
+  if ((path === LOCKFILE || path.endsWith('.css')) && wholeWord(to).test(text)) {
+    fail(`${to} already means something else in ${path}. Choose another scope.`);
+  }
 }
 
-// The scope as a whole word: not part of a longer scope or an email address
-const pattern = new RegExp(`(?<![\\w.@-])${from}(?![\\w-]|\\.\\w)`, 'g');
-const changed = listFiles().filter((path) => {
-  const file = join(root, path);
-  if (!TEXT.test(path) || path.endsWith('pnpm-lock.yaml')) return false;
-  if (!existsSync(file) || !lstatSync(file).isFile()) return false;
-  const before = readFileSync(file, 'utf8');
-  const after = before.replace(pattern, () => to);
-  if (after !== before) writeFileSync(file, after);
-  return after !== before;
-});
-
-const agents = read('AGENTS.md');
-const withoutNotice = agents.replace(/> \*\*First use:\*\*.*\n(>.*\n)*\n/, '');
-if (withoutNotice !== agents) writeFileSync(join(root, 'AGENTS.md'), withoutNotice);
+// Nothing is written before this point
+const changed = [];
+for (const [path, text] of texts) {
+  if (path === LOCKFILE) continue; // pnpm install updates it
+  let result = text.replace(wholeWord(from), () => to);
+  if (path === 'AGENTS.md') {
+    result = result.replace(/> \*\*First use:\*\*.*\r?\n(>.*\r?\n)*\r?\n/, '');
+  }
+  if (result === text) continue;
+  writeFileSync(join(root, path), result);
+  changed.push(path);
+}
 
 run('install', '--no-frozen-lockfile');
 // The new name can change import order and line lengths
-run('exec', 'prettier', '--write', '--log-level=warn', ...changed);
+run('exec', 'prettier', '--write', '--ignore-unknown', '--log-level=warn', ...changed);
 const code = changed.filter((path) => CODE.test(path));
 if (code.length > 0) run('exec', 'eslint', '--fix', ...code);
 

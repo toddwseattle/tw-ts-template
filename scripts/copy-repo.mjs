@@ -33,11 +33,12 @@ export function copyRepo() {
     '--prefer-offline',
     '--ignore-scripts',
   ];
-  succeeds('pnpm', ...install);
-  return {
-    dir,
-    run,
-    succeeds,
-    remove: () => rmSync(dir, { recursive: true, force: true }),
-  };
+  const remove = () => rmSync(dir, { recursive: true, force: true });
+  try {
+    succeeds('pnpm', ...install);
+  } catch (error) {
+    remove();
+    throw error;
+  }
+  return { dir, run, succeeds, remove };
 }
