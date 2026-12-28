@@ -8,6 +8,9 @@ updates:
       # These must have matching versions, or React refuses to start
       react:
         patterns: [react, react-dom, '@types/react', '@types/react-dom']
+      # These must have matching versions too, and jest-dom supports one Vitest major at a time
+      vitest:
+        patterns: [vitest, '@vitest/*', '@testing-library/jest-dom']
       # Majors get their own PR so one incompatible bump can't block the rest
       dev-dependencies:
         patterns: ['*']

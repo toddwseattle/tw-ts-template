@@ -90,7 +90,7 @@ export default getViteConfig({
 `apps/<name>/src/test/setup.ts`:
 
 ```ts
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 ```
 
 `apps/<name>/src/index.css`:
@@ -140,7 +140,7 @@ ceiling (ADR 0002), and Vitest must match the other packages.
 ```bash
 pnpm --filter <name> add astro @astrojs/react @astrojs/sitemap react react-dom
 pnpm --filter <name> add -D @astrojs/check typescript@^6.0.3 tailwindcss @tailwindcss/vite \
-  @types/react @types/react-dom vitest@^4.1.10 @vitest/coverage-v8@^4.1.10 jsdom \
+  @types/react @types/react-dom vitest@^5.1.2 @vitest/coverage-v8@^5.1.2 jsdom \
   @testing-library/react @testing-library/user-event @testing-library/jest-dom
 ```
 
