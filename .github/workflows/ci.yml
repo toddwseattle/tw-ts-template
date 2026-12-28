@@ -6,6 +6,15 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its older run. Each commit on main gets its own group,
+# because runs that share one can be cancelled while they wait.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
 # Turns off git's advice messages during checkout
 env:
   GIT_CONFIG_COUNT: 2
