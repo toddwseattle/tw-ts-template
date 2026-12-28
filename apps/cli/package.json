@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@tmpl/shared-types": "workspace:*",
-    "yargs": "^18.0.0"
+    "yargs": "^18.2.1"
   },
   "devDependencies": {
     "@types/node": "^24.13.3",
