@@ -1,151 +1,49 @@
-# Story Creation
+# Writing Stories
 
-Story specs give AI assistants (and human collaborators) a shared definition of done before
-any code is written. They prevent scope creep, anchor reviews, and make it clear when a
-feature is actually finished.
+A story says what to build and how you'll both know it works. The proof matters most: an agent
+that can run something and see pass or fail can correct itself, and a reviewer can check the
+result without trusting a summary.
 
-## Where stories live
+## When to write one
 
-```
-docs/agent/stories/
-├── _template.md          Copy this to start a new story
-├── <slug>.md             One file per feature or user story
-└── ...
-```
+| Write a story                            | Skip it                     |
+| ---------------------------------------- | --------------------------- |
+| A new feature                            | A bug fix with a clear test |
+| Behavior changing in more than one place | A refactor                  |
+| Anything you'd want to discuss first     | Docs or dependency updates  |
 
-Story slugs are lowercase kebab-case and describe the feature:
-`user-login.md`, `export-csv.md`, `add-webhook-endpoint.md`
+## The workflow
 
-## The story file format
+1. **Draft it.** Copy `docs/agent/stories/_template.md` to `<slug>.md`, or describe the feature
+   and ask your assistant to draft it.
+2. **Review the criteria before any code is written.** This is the cheapest time to change your
+   mind.
+3. **Build it.** `> Implement docs/agent/stories/export-csv.md`
+4. **Review it.** `> Have the reviewer agent check this against the story`
+5. **Finish.** Tick the criteria, set the status to Done, and link the story in the PR.
 
-Each story has five sections:
+## Good criteria
 
-```markdown
-# Story: <Title>
-
-## Context
-
-Why this exists — the problem being solved or the product goal.
-
-## Acceptance Criteria
-
-- [ ] Given <precondition>, when <action>, then <result>
-- [ ] Given ..., when ..., then ...
-
-## Out of scope
-
-What this story explicitly does NOT cover (prevents scope creep).
-
-## Technical notes
-
-Architecture constraints, package boundaries, patterns to follow.
-
-## Done criteria
-
-What "done" means across all layers (tests, types, docs).
-```
-
-## Writing acceptance criteria
-
-Each AC uses the **Given / When / Then** pattern:
-
-- **Given** — the starting state or precondition
-- **When** — the action the user or system takes
-- **Then** — the observable result
-
-Examples:
-
-```
-- [ ] Given a user is on the login page, when they submit valid credentials,
-      then they are redirected to the dashboard
-- [ ] Given a user is on the login page, when they submit an invalid password,
-      then an inline error message appears below the password field
-- [ ] Given a session expires, when the user navigates to a protected route,
-      then they are redirected to the login page with a "session expired" notice
-```
-
-Be specific. Vague ACs ("login works") produce vague implementations and vague reviews.
-
-## The spec-first workflow
-
-1. **Create the story file** from `_template.md`
-2. **Fill in ACs** — enough to describe the happy path and the two most important edge cases
-3. **Share with your AI assistant** — paste or reference the story file at the start of the
-   session:
-   ```
-   > See docs/agent/stories/user-login.md — implement the ACs listed there
-   ```
-4. **Let the AI implement** — the ACs serve as the agent's done checklist
-5. **Review against ACs** — each one should map to a test or observable behavior
-6. **Check off ACs** as they pass — both in the story file and in PR review
-
-## What to put in Technical notes
-
-This section bridges product requirements and implementation constraints:
+Each one describes a single behavior you can observe, and names its proof:
 
 ```markdown
-## Technical notes
-
-- Auth token storage: use `sessionStorage`, not `localStorage` (compliance requirement)
-- Error messages: use `packages/shared-types` `AuthError` type
-- Tests: unit test the `validateCredentials` service function directly; e2e test the
-  full flow in `apps/web-e2e/src/login.spec.ts`
-- Do not add server-side session management — that's a separate story
+- [ ] Given an invalid password, when the form is submitted, then an error appears below the
+      password field and the password is cleared.
+      **Proof:** `apps/web-e2e/src/login.spec.ts` — "shows an error for a wrong password"
 ```
 
-## What to put in Done criteria
+| Weak                    | Why                    | Better                                           |
+| ----------------------- | ---------------------- | ------------------------------------------------ |
+| "Login works"           | Can't fail clearly     | Name the input and the visible result            |
+| "Use a React context"   | Describes the solution | Say what the user gets; put constraints in Notes |
+| "Handles errors"        | Which ones?            | One criterion for each failure that matters      |
+| "Proof: manual testing" | Nobody can rerun it    | A test, or a command with its expected output    |
 
-Done criteria are the final checklist before the story is merged:
+Choose the cheapest proof that would really fail: a unit test for logic, e2e for a flow through
+the browser, the smoke test for the built CLI. The `testing` skill covers where each one goes.
 
-```markdown
-## Done criteria
+"Out of scope" is worth the effort. Agents tend to fill gaps, and this is where you tell them not
+to.
 
-- [ ] All ACs have passing tests (unit or e2e)
-- [ ] `pnpm verify` passes clean
-- [ ] Types in `shared-types` are updated if new shapes were added
-- [ ] Error states are handled and tested
-- [ ] No `any` in new code
-- [ ] AGENTS.md updated if new directories were created
-```
-
-The `verify-repo` skill runs this checklist automatically.
-
-## Example: a complete story
-
-```markdown
-# Story: Greet command
-
-## Context
-
-The CLI needs a demo command to prove the build and test pipeline works end-to-end.
-
-## Acceptance Criteria
-
-- [ ] Given the CLI is built, when `node dist/main.js hello`, then it prints "Hello, world!"
-- [ ] Given the CLI is built, when `node dist/main.js hello Alice`, then it prints "Hello, Alice!"
-- [ ] Given `--help` is passed, then usage info is shown
-
-## Out of scope
-
-Localization, persistent greeting history, API calls.
-
-## Technical notes
-
-- Command lives in `apps/cli/src/commands/hello.ts`
-- Export a pure `greet(name: string): string` function for unit testing
-- The yargs `CommandModule` handler calls `greet()` and `console.log()`s the result
-
-## Done criteria
-
-- [ ] `greet()` unit tests pass
-- [ ] `pnpm --filter cli build && node apps/cli/dist/main.js hello Alice` works
-- [ ] `pnpm verify` passes
-```
-
-## Tips for working with AI assistants
-
-- **One story per session** — keeps context focused; the agent knows what done looks like
-- **Reference the file, don't paste** — `> See docs/agent/stories/export-csv.md` is enough
-- **Update the story when scope changes** — if you add an AC mid-session, update the file
-  so it remains the source of truth
-- **Use the story in PR description** — paste the ACs as the review checklist
+For a finished example, see
+[hello-validates-name.md](../agent/stories/hello-validates-name.md).

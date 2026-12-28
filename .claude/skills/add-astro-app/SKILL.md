@@ -160,12 +160,13 @@ responds to a click (this proves hydration works).
 
 ### 4. Wire into the workspace
 
-- Root `package.json` — append `&& pnpm --filter <name> build` to `build`
 - `.gitignore` and `.prettierignore` — add `.astro/`
 - `eslint.config.cjs` — add `'**/.astro/'` to `ignores`
 - `.github/workflows/ci.yml` — add `pnpm --filter <name>-e2e e2e` to the `e2e` job
 
 ### 5. Add `apps/<name>/AGENTS.md`
+
+Also add a `CLAUDE.md` beside it containing only `@AGENTS.md`.
 
 - Astro first: HTML/CSS in `.astro`; React with `client:*` only for interactivity
 - No browser APIs in `.astro` frontmatter
@@ -186,6 +187,6 @@ directories and run `pnpm install` again.
 
 ## Done Criteria
 
-- [ ] `pnpm verify` passes with the new app included in the root `build`
+- [ ] `pnpm verify` passes, and its build step includes the new app
 - [ ] `pnpm --filter <name>-e2e e2e` passes
 - [ ] Tailwind classes appear in the built CSS under `apps/<name>/dist/`

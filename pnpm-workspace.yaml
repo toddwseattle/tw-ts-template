@@ -1,3 +1,7 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+
+# Fail with a clear message when node_modules is out of date. The default installs silently, so
+# running a check could download new packages.
+verifyDepsBeforeRun: error
