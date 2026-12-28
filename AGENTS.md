@@ -1,90 +1,56 @@
 # AGENTS.md — tw-ts-template
 
-> **First use:** replace `@tmpl` with your project scope in `tsconfig.base.json`
-> and each workspace `package.json`. Delete this notice when done.
+The one full brief for every coding agent. Each app and package has its own short
+`AGENTS.md`; read it before changing files there.
 
-## Project Summary
+> **First use:** rename the `@tmpl` scope
+> ([how](docs/using-template/getting-started.md#2-rename-the-tmpl-scope)), then delete this
+> notice.
 
-pnpm monorepo template for TypeScript projects. Includes a Vite SPA (React 19 +
-Tailwind CSS 4), a Node CLI (yargs, potential future backend), shared types, and
-Playwright e2e. Uses ESLint 9 flat config, Prettier, and Husky + lint-staged.
-
-## Stack
-
-| Layer           | Technology                          |
-| --------------- | ----------------------------------- |
-| Package manager | pnpm 11 (workspaces)                |
-| Language        | TypeScript 6.0, strict: true        |
-| SPA             | Vite 8, React 19, Tailwind CSS 4    |
-| Node/CLI        | Vite 8 lib mode, yargs 18           |
-| Shared schemas  | Zod 4                               |
-| Test            | Vitest 4 (jsdom / node per package) |
-| e2e             | Playwright                          |
-| Lint            | ESLint 9 flat config                |
-| Formatter       | Prettier 3                          |
-
-> **Version ceilings:** TypeScript is held below 6.1 (`typescript-eslint` peer dep)
-> and ESLint is held on the 9.x line (`eslint-plugin-react`/`jsx-a11y`/`import` peer
-> deps). `pnpm outdated` will show newer majors available for these — do not bump
-> without re-checking the peer ranges. Details:
-> [`docs/agent/decisions/0002-dependency-version-ceilings.md`](docs/agent/decisions/0002-dependency-version-ceilings.md).
-
-## Workspace Layout
-
-```
-apps/
-├── web/          Vite SPA — src/components, hooks, services, types, utilities
-├── web-e2e/      Playwright e2e
-└── cli/          Node CLI — src/commands/
-packages/
-└── shared-types/ Pure TS + Zod — no Node built-ins
-```
-
-## Sub-agents
-
-| Agent        | File                             | Scope                    |
-| ------------ | -------------------------------- | ------------------------ |
-| web-feature  | `.claude/agents/web-feature.md`  | `apps/web/`              |
-| cli-feature  | `.claude/agents/cli-feature.md`  | `apps/cli/`              |
-| shared-types | `.claude/agents/shared-types.md` | `packages/shared-types/` |
-| verify-repo  | `.claude/agents/verify-repo.md`  | Full workspace           |
-
-When crossing boundaries (e.g. a new type in shared-types consumed by web), complete
-shared-types changes first, run `pnpm --filter shared-types build`, then move to web.
-
-## Hard Rules
-
-1. **`strict: true` stays on.** No `any`, no `@ts-ignore`, no loosening of `tsconfig.json`
-   without an ADR in `docs/agent/decisions/`.
-2. **No Node built-ins in `packages/`.** ESLint enforces this. Move I/O to `apps/cli/`.
-3. **No secrets committed.** Use `.env.local` (gitignored) and `.env.example`.
-4. **Conventional Commits.** `type(scope): summary`. Use the `commit-code` skill.
-5. **`pnpm verify` must pass** before any PR.
-6. **Build order:** `shared-types` before `web` and `cli`.
-
-## Commands — Run Before Declaring Work Done
+## Commands
 
 ```bash
-pnpm run lint       # ESLint + Prettier check
-pnpm run typecheck  # tsc across all packages
-pnpm run build      # Production build
-pnpm run test:coverage  # Vitest across all packages, 70% coverage gate
-pnpm run test:smoke # Runs the built CLI
-# Or all at once (this is what CI runs):
-pnpm run verify
+pnpm verify                        # The CI gate: lint, typecheck, build, coverage, CLI smoke
+pnpm dev                           # Web app at http://localhost:5173
+pnpm lint:fix                      # Fix lint and formatting in code
+pnpm --filter <name> test          # One package; also typecheck, test:coverage
+pnpm --filter <name> test <file>   # One test file
+pnpm --filter web-e2e e2e          # Playwright; starts the dev server itself
 ```
 
-## Adding New Packages or Apps
+## Done means
 
-Use the skills:
+`pnpm verify` passes. If you changed what a user sees in the web app, the e2e suite passes
+too. If the work has a story in `docs/agent/stories/`, every acceptance criterion is met.
+Report the commands you ran and their results.
 
-- `.claude/skills/add-library` — new `packages/<name>` with ESLint scope + path alias
-- `.claude/skills/add-astro-app` — Astro site + Playwright e2e project
+## Boundaries
 
-## Pointers into `docs/agent/`
+- `apps/*` never import from each other. Shared code goes in `packages/`.
+- `packages/*` must run in the browser and Node, so no Node built-ins. ESLint enforces this.
+  The exception is a package created as `node-only`.
+- Import shared code as `@tmpl/<name>`, never by a path into `packages/`, and declare it in
+  the consumer: `pnpm --filter <app> add @tmpl/<name>@workspace:*`.
+- Loosening a `tsconfig`, or using `any` or `@ts-ignore`, needs an ADR in
+  `docs/agent/decisions/`. An `eslint-disable` needs a comment saying why.
 
-| Guide                        | What it covers                                  |
-| ---------------------------- | ----------------------------------------------- |
-| `docs/agent/architecture.md` | System layout, dependency rules, team ownership |
-| `docs/agent/testing.md`      | What to test, Vitest + Playwright patterns      |
-| `docs/agent/decisions/`      | ADR index (toolchain choices, version ceilings) |
+## Things that will surprise you
+
+- **Don't bump TypeScript to 6.1+ or ESLint to 10+.** Plugin peer ranges cap both, even
+  though `pnpm outdated` offers them. See
+  [ADR 0002](docs/agent/decisions/0002-dependency-version-ceilings.md).
+- Packages export their TypeScript source, so consumers see a change without a rebuild.
+- `apps/cli` bundles workspace packages and their dependencies. Only Node built-ins and the
+  CLI's own `dependencies` are resolved at runtime.
+- Tests use Vitest globals; don't import `describe`, `it` or `expect`.
+
+## Conventions
+
+- Conventional Commits: `type(scope): summary`.
+- Secrets go in `.env.local`, which is gitignored.
+- Record significant decisions as a numbered ADR in `docs/agent/decisions/`.
+
+## Procedures
+
+Step-by-step guides live in `.claude/skills/<name>/SKILL.md`. They are plain Markdown, so any
+agent can follow them: `add-library`, `add-astro-app`, `testing`, `cleanup-hotspots`.

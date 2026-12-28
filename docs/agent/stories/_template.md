@@ -43,7 +43,7 @@
   Reference the files an agent should read before starting.
   Example:
     - New types belong in `packages/shared-types/src/lib/<name>.ts`
-    - See `docs/agent/architecture.md` for import boundaries
+    - See `AGENTS.md` for import boundaries
     - Do not add server-side session management — that's a separate story
 -->
 
@@ -56,5 +56,5 @@
 - [ ] No `any` in new code; strict TypeScript
 - [ ] Types added to `packages/shared-types` if shared across packages
 - [ ] Error states are handled and tested
-- [ ] Per-package `AGENTS.md` updated if new directories were created
+- [ ] `AGENTS.md` updated if the change adds a rule an agent couldn't infer
 - [ ] Story ACs are all checked off

@@ -77,10 +77,10 @@ git init
 git add .
 ```
 
-Then use the `commit-code` skill for your first conventional commit:
+Then make your first commit, using [Conventional Commits](https://www.conventionalcommits.org):
 
-```
-> Use the commit-code skill
+```bash
+git commit -m "feat: start from tw-ts-template"
 ```
 
 ## 7. Rename and adjust the template content
@@ -91,13 +91,12 @@ The template ships with minimal placeholder content:
 - `apps/web/src/` — replace `App.tsx` and sample components with your UI
 - `apps/cli/src/commands/hello.ts` — replace with your command(s)
 
-The AGENTS.md files, skill files, and `docs/agent/` directory are all designed to stay as-is
-and work for your project — just update references to `@tmpl` and any package names you
-rename.
+Keep the `AGENTS.md` files, skills and `docs/agent/`, and edit them as your project develops
+rules of its own.
 
 ## What's next
 
 - Read [agent-directories.md](agent-directories.md) to understand how the AI instruction
   stack works before you start building with an AI assistant
 - Read [story-creation.md](story-creation.md) before starting your first feature
-- Check [skills-guide.md](skills-guide.md) when you need to add a library or Astro app
+- Ask your assistant to use the `add-library` or `add-astro-app` skill when you need one
