@@ -1,31 +1,11 @@
 # AGENTS.md — packages/shared-types
 
-Type: universal | Vitest env: node | Node built-ins: ❌ (ESLint enforces)
+Types and Zod schemas shared by the apps. Runs in the browser and Node.
 
-Pure TypeScript types and Zod schemas. No runtime deps except `zod`.
-Used by `apps/web` and `apps/cli` — must run in browser and Node environments.
-
-## Rules
-
-- No Node built-ins (`fs`, `path`, `os`, `node:*`). ESLint will error immediately.
-- `tsconfig.json` has `"types": []` — `process`, `Buffer`, `__dirname` are unavailable by design.
-- Export everything from `src/index.ts`. Consumers import via `@tmpl/shared-types`.
-- Breaking type changes affect all consumers — run `pnpm run typecheck` across the workspace.
-- Use Zod for runtime-validated shapes. Use plain TS interfaces for structural types.
-
-## Commands
-
-```bash
-pnpm --filter shared-types test          # Vitest
-pnpm --filter shared-types test:coverage # Coverage
-pnpm --filter shared-types build         # Build to dist/
-pnpm --filter shared-types typecheck     # tsc --noEmit
-```
-
-## Impact of Changes
-
-After a type change:
-
-1. `pnpm --filter shared-types build`
-2. `pnpm run typecheck` — catches all breakages across apps
-3. Fix consumers in same PR as the type change
+- `zod` is the only runtime dependency.
+- Use a Zod schema for data that crosses a boundary (API, user input, config) and infer the
+  type from it. Use a plain type when nothing is validated at runtime.
+- Export everything through `src/index.ts`.
+- `"types": []` in `tsconfig.json` is deliberate: `process` and `Buffer` shouldn't resolve.
+- A changed type can break any consumer. Run `pnpm typecheck` from the root and fix consumers
+  in the same PR.

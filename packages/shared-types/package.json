@@ -6,7 +6,6 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "build": "vite build",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
@@ -17,8 +16,6 @@
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^4.1.10",
-    "vite": "^8.1.4",
-    "vite-plugin-dts": "^5.0.3",
     "vitest": "^4.1.10"
   }
 }

@@ -105,10 +105,10 @@ Done criteria are the final checklist before the story is merged:
 - [ ] Types in `shared-types` are updated if new shapes were added
 - [ ] Error states are handled and tested
 - [ ] No `any` in new code
-- [ ] AGENTS.md updated if new directories were created
+- [ ] `AGENTS.md` updated if the change adds a rule an agent couldn't infer
 ```
 
-The `verify-repo` skill runs this checklist automatically.
+The `reviewer` agent checks a finished change against the story's acceptance criteria.
 
 ## Example: a complete story
 

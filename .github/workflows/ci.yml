@@ -45,3 +45,21 @@ jobs:
 
       - name: Run e2e tests
         run: pnpm --filter web-e2e e2e
+
+  scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Test add-library
+        run: pnpm test:scripts

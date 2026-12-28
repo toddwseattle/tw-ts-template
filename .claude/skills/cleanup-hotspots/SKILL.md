@@ -1,87 +1,35 @@
 ---
 name: cleanup-hotspots
-description: Behavior-preserving refactor pass on hotspot files. Uses jscpd for duplication and madge for dependency analysis.
-argument-hint: 'Optional: scope path(s), e.g. "apps/web/src/components" or "packages/shared-types"'
+description: Behavior-preserving refactor of duplicated, tangled or oversized code, measured with jscpd and madge. Use when asked to clean up, reduce duplication, break up a large file or remove circular imports.
+argument-hint: 'Optional: path to focus on, e.g. "apps/web/src/components"'
 ---
 
-# Cleanup Hotspots
+# Clean Up Hotspots
 
-## When to Use
+Behavior must not change. If you find a bug, report it instead of fixing it in the same change.
 
-- Refactoring a module identified as high-complexity or high-churn
-- Reducing duplication across components or utilities
-- Removing circular dependencies flagged by madge
-- Decomposing large files (>200 lines) before adding features
-
-## Commands
-
-Run in this order:
+## 1. Measure
 
 ```bash
-# 1. Establish baseline — tests must be green before touching anything
-pnpm run test
-
-# 2. Find duplication
-npx jscpd apps/web/src/
-npx jscpd packages/
-
-# 3. Dependency graph
-npx madge --extensions ts,tsx --circular apps/web/src/
-npx madge --extensions ts,tsx apps/web/src/ --image /tmp/dep-graph.svg
-
-# 4. Coverage baseline
-pnpm --filter <scope> test:coverage
+pnpm verify     # Must be green before you start
+npx jscpd apps packages
+npx madge --extensions ts,tsx --ts-config tsconfig.base.json --circular apps packages
+git log --since='3 months ago' --name-only --format= -- apps packages | sort | uniq -c | sort -rn | head
 ```
 
-## Refactor Checklist
+The best targets are files that change often and are also duplicated, tangled or hard to follow.
+Length alone isn't a reason to split a file.
 
-### Safety first
+## 2. Refactor
 
-- Tests green before any change
-- Refactor incrementally — one hotspot at a time
-- Preserve public API shapes unless explicitly asked to change them
+- Take one hotspot at a time and keep the tests green between steps.
+- If the code you're about to move isn't tested, add tests that pin its current behavior first.
+- Keep exported names and signatures, unless asked to change them.
+- Extract something only when it has a clear name and purpose. Two similar blocks that change
+  for different reasons should stay separate.
+- Break an import cycle by moving the shared part to a lower-level module.
 
-### DRY
+## 3. Report
 
-- Extract repeated branching, mapping, or formatting into shared utilities
-- Prefer pure functions with table-driven tests
-- Re-run `npx jscpd` after each fix to measure improvement
-
-### shared-types boundary
-
-- Anything moved to `packages/shared-types` must not use Node built-ins
-- Run `eslint packages/shared-types/src` after any move
-
-### Large file decomposition (>200 lines)
-
-- Split by responsibility: data fetching, presentation, pure helpers
-- Maintain original exports to avoid breaking consumers
-- Add tests for each extracted unit before deleting original
-
-### Circular dependency rule
-
-- Zero new circular dependencies permitted
-- Fix by extracting shared types to a lower-level module or `packages/`
-
-## Output Format
-
-Report findings: `high` / `medium` / `low`.
-
-For each finding:
-
-- File path, issue type, severity
-- Concrete fix recommendation
-
-After fixes:
-
-- Before/after jscpd and madge metrics
-- Commands run and pass/fail
-- Residual risks
-
-## Done Criteria
-
-- [ ] `pnpm run test` passes (no regressions)
-- [ ] `pnpm run typecheck` passes
-- [ ] `npx jscpd` shows improvement or is explicitly justified
-- [ ] `npx madge --circular` reports no new cycles
-- [ ] No `packages/` file imports Node built-ins
+Run `pnpm verify` and the measurements again. Give the before and after numbers, what moved
+where, and anything you chose to leave alone.
