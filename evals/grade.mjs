@@ -52,7 +52,9 @@ function grade() {
   }
 
   assert.equal(manifest('packages/shared-types').name, '@acme/shared-types');
-  assert.equal(manifest('packages/text-utils').name, '@acme/text-utils');
+  const library = manifest('packages/text-utils');
+  assert.equal(library.name, '@acme/text-utils');
+  assert.equal(library.runtime, 'universal');
   assert.match(manifest('apps/cli').dependencies['@acme/text-utils'], /^workspace:/);
   assert.equal(cli(0, 'shout', 'Good morning'), 'GOOD MORNING');
   assert.equal(cli(0, 'shout', 'café!'), 'CAFÉ!');

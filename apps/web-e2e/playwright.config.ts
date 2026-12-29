@@ -27,7 +27,10 @@ export default defineConfig({
   webServer: externalURL
     ? undefined
     : {
-        command: `pnpm --filter web dev --host 127.0.0.1 --port ${port} --strictPort`,
+        // Vite's default project lock also blocks an isolated test server when
+        // a developer has pnpm dev open. Playwright owns this port exclusively.
+        command: `pnpm --filter web dev --host 127.0.0.1 --port ${port} --strictPort --bypass-lock`,
+        gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
         url: baseURL,
         reuseExistingServer: false,
       },
