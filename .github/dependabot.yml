@@ -4,6 +4,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Wait before proposing a release, so a bad or compromised one has time to be caught
+    cooldown:
+      default-days: 3
     groups:
       # These must have matching versions, or React refuses to start
       react:
@@ -31,6 +34,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 3
     groups:
       github-actions:
         patterns: ['*']
