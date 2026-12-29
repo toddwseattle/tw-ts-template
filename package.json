@@ -1,9 +1,9 @@
 {
   "name": "tw-ts-template",
   "private": true,
-  "packageManager": "pnpm@11.0.9",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
-    "node": "^24.15.0"
+    "node": "^26.0.0"
   },
   "scripts": {
     "dev": "pnpm --filter web dev",

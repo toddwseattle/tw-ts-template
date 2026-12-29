@@ -28,7 +28,7 @@ updates:
       - dependency-name: '@eslint/js'
         versions: ['>=10.0.0']
       - dependency-name: '@types/node'
-        versions: ['>=25.0.0']
+        versions: ['>=27.0.0']
 
   - package-ecosystem: github-actions
     directory: /
