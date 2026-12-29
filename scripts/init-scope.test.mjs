@@ -1,12 +1,21 @@
 // Renames the scope in a copy of the repo that isn't a git repository yet, as after a download.
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { after, before, test } from 'node:test';
 
 import { copyRepo } from './copy-repo.mjs';
 
 const NEW = '@zz-renamed';
+const ignored = [
+  '.env',
+  '.env.local',
+  '.env.test.local',
+  'debug.log',
+  '.vitest/results.json',
+  'apps/web-e2e/playwright-report/index.html',
+  'apps/web-e2e/test-results/trace.txt',
+];
 let repo;
 let old;
 const read = (path) => readFileSync(join(repo.dir, path), 'utf8');
@@ -29,6 +38,10 @@ before(() => {
   write('index.astro', `---\nimport { a } from '${old}/a';\n---\n`);
   write('print.css', '@media print {\n}\n');
   write('data.bin', `\0${old}/a`);
+  for (const path of ignored) {
+    mkdirSync(dirname(join(repo.dir, path)), { recursive: true });
+    write(path, `SCOPE=${old}\n`);
+  }
   write('AGENTS.md', read('AGENTS.md').replaceAll('\n', '\r\n')); // A Windows checkout
 });
 after(() => repo?.remove());
@@ -50,12 +63,24 @@ test('refuses a bad scope, or one already in use, without changing anything', ()
   assert.deepEqual(snapshot(), start);
 });
 
+test('dry run lists changes without touching the working copy', () => {
+  const start = snapshot();
+  const preview = repo.succeeds('pnpm', 'init-scope', NEW, '--dry-run');
+  const lines = preview.split(/\r?\n/);
+  assert.ok(preview.includes(`Would rename ${old} to ${NEW}`));
+  assert.ok(lines.includes(join('packages', 'shared-types', 'package.json')));
+  assert.ok(lines.includes('notes.md'));
+  for (const path of ignored) assert.ok(!lines.includes(join(path)), path);
+  assert.deepEqual(snapshot(), start);
+});
+
 test('renames every use of the scope', () => {
   repo.succeeds('pnpm', 'init-scope', NEW);
 
   assert.equal(read('notes.md'), `${NEW}/a, ${old}-other/b, me${old}.com\n`);
   assert.equal(read('Dockerfile'), `RUN pnpm --filter ${NEW}/api build\n`);
   assert.equal(read('data.bin'), `\0${old}/a`);
+  for (const path of ignored) assert.equal(read(path), `SCOPE=${old}\n`);
   assert.doesNotMatch(read('AGENTS.md'), /First use/);
 
   const leftovers = Object.entries(snapshot())

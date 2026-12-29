@@ -1,4 +1,6 @@
+const { globSync, readFileSync } = require('node:fs');
 const { builtinModules } = require('node:module');
+const { basename, dirname, join } = require('node:path');
 
 const simpleImportSort = require('eslint-plugin-simple-import-sort');
 const prettier = require('eslint-plugin-prettier');
@@ -18,8 +20,13 @@ const cleanGlobals = (g) =>
 // Matches `fs`, `fs/promises`, `node:fs`, but not local files such as `./path`
 const nodeBuiltins = `^(node:.*|(${builtinModules.join('|')})(/.*)?)$`;
 
-// Folder names in packages/ that may use Node built-ins; `pnpm add-library` maintains this
-const nodeOnlyPackages = [];
+// The generator and the dependency graph use the same runtime field.
+const nodeOnlyPackages = globSync('packages/*/package.json', { cwd: __dirname })
+  .filter(
+    (file) =>
+      JSON.parse(readFileSync(join(__dirname, file), 'utf8')).runtime === 'node-only',
+  )
+  .map((file) => basename(dirname(file)));
 
 module.exports = [
   {
@@ -89,7 +96,7 @@ module.exports = [
   // Shared packages source: no Node built-ins, except in nodeOnlyPackages
   // Excludes *.config.ts — those run in Node and may use Node built-ins
   {
-    files: ['packages/**/src/**/*.{ts,tsx}'],
+    files: ['packages/**/src/**/*.{ts,tsx}', 'apps/web/src/**/*.{ts,tsx}'],
     ignores: nodeOnlyPackages.map((name) => `packages/${name}/**`),
     rules: {
       'no-restricted-imports': [
@@ -98,8 +105,7 @@ module.exports = [
           patterns: [
             {
               regex: nodeBuiltins,
-              message:
-                'Node built-ins are not allowed in packages/ — these must run in browser and Node environments. Move Node-specific logic to an app or a node-only package.',
+              message: 'Move Node-specific logic to the CLI or a node-only package.',
             },
           ],
         },

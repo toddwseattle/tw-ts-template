@@ -9,6 +9,12 @@ const main = fileURLToPath(new URL('../dist/main.js', import.meta.url));
 const run = (...args) =>
   spawnSync(process.execPath, [main, ...args], { encoding: 'utf8' });
 
+test('hello defaults to world without a positional argument', () => {
+  const { status, stdout, stderr } = run('hello');
+  assert.equal(status, 0, stderr);
+  assert.equal(stdout.trim(), 'Hello, world!');
+});
+
 test('hello prints a greeting', () => {
   const { status, stdout, stderr } = run('hello', 'Alice');
   assert.equal(status, 0, stderr);

@@ -65,12 +65,12 @@ const tsconfig = await readJson(`${template}/tsconfig.json`);
 const tsconfigTest = await readJson(`${template}/tsconfig.test.json`);
 const base = await readJson('tsconfig.base.json');
 let vitestConfig = await read(`${template}/vitest.config.ts`);
-let eslintConfig = await read('eslint.config.cjs');
 
 const scope = pkg.name.split('/')[0];
 const fullName = `${scope}/${name}`;
 
 pkg.name = fullName;
+pkg.runtime = type;
 const zod = pkg.dependencies?.zod;
 if (values.zod && !zod) {
   fail(
@@ -84,12 +84,6 @@ if (nodeOnly) {
   pkg.devDependencies['@types/node'] = cli.devDependencies['@types/node'];
   tsconfig.compilerOptions.types.push('node');
   tsconfigTest.compilerOptions.types.push('node');
-  eslintConfig = replaceOnce(
-    eslintConfig,
-    'const nodeOnlyPackages = [',
-    `const nodeOnlyPackages = ['${name}', `,
-    'eslint.config.cjs',
-  );
 }
 if (browserOnly) {
   const web = await readJson('apps/web/package.json');
@@ -106,7 +100,6 @@ if (browserOnly) {
   );
 }
 base.compilerOptions.paths[fullName] = [`./${dir}/src/index.ts`];
-base.compilerOptions.paths[`${fullName}/*`] = [`./${dir}/src/*`];
 
 const camel = name.replace(/-(.)/g, (_, char) => char.toUpperCase());
 const fn = `${camel}Ready`;
@@ -139,7 +132,6 @@ await write(
 );
 await write(`${dir}/CLAUDE.md`, '@AGENTS.md\n');
 await write('tsconfig.base.json', base);
-if (nodeOnly) await write('eslint.config.cjs', eslintConfig);
 
 const install = spawnSync('pnpm', ['install', '--no-frozen-lockfile'], {
   cwd: root,
