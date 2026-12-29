@@ -149,8 +149,8 @@ pnpm --filter <name> add -D @astrojs/check typescript@^6.0.3 tailwindcss @tailwi
 Copy `package.json`, `tsconfig.json` and `playwright.config.ts` from `apps/web-e2e/`, then:
 
 - `package.json` — set `name` to `<name>-e2e`
-- `playwright.config.ts` — use port `4321`, and set `webServer.command` to
-  `pnpm --filter <name> dev --ignore-lock`
+- `playwright.config.ts` — keep the per-worktree port and set `webServer.command` to
+  `pnpm --filter <name> dev --ignore-lock --host 127.0.0.1 --port ${port}`
 
 `--ignore-lock` matters: when Astro detects an AI agent it moves `astro dev` to the
 background, and Playwright then fails with "webServer exited early".

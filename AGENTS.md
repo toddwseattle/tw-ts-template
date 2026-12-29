@@ -3,14 +3,16 @@
 The one full brief for every coding agent. Apps and packages with rules of their own
 have a short `AGENTS.md`; read it before changing files there.
 
-> **First use:** run `pnpm install`, then `pnpm init-scope @your-scope`. It renames the
-> placeholder scope and removes this notice.
+> **First use:** Only when creating a new project, run `pnpm install`, preview
+> `pnpm init-scope @your-scope --dry-run`, then run it without `--dry-run`.
+> Keep the placeholder when maintaining the template.
 
 ## Commands
 
 ```bash
-pnpm check                         # While working: lint, typecheck and unit tests, in parallel
+pnpm check                         # While working: lint, boundaries, typecheck and unit tests
 pnpm verify                        # Before you finish: the above plus build, coverage and smoke tests
+pnpm verify:full                   # All CI checks, including Chromium and script tests
 pnpm dev                           # Web app at http://localhost:5173
 pnpm lint:fix                      # Fix lint and formatting in code
 pnpm --filter <name> test          # One package; also typecheck, test:coverage
@@ -32,7 +34,8 @@ it and what you tried.
 
 - `apps/*` never import from each other. Shared code goes in `packages/`.
 - `packages/*` run in the browser and Node unless created as `node-only` or `browser-only`.
-  ESLint blocks Node built-ins in all but `node-only` packages.
+  The generator records the `runtime` in package.json. `pnpm check:architecture` checks
+  imports, compatible runtimes and cycles between workspaces.
 - Import shared code as `@tmpl/<name>`, never by a path into `packages/`, and declare it in
   the consumer: `pnpm --filter <app> add @tmpl/<name>@workspace:*`.
 - Loosening a `tsconfig`, or using `any` or `@ts-ignore`, needs an ADR in

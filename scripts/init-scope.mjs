@@ -4,11 +4,21 @@ import { existsSync, lstatSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const USAGE = `Usage: pnpm init-scope @your-scope
+const USAGE = `Usage: pnpm init-scope @your-scope [--dry-run]
 Use lowercase letters, digits and hyphens.`;
 const CODE = /\.[cm]?[jt]sx?$/;
 const LOCKFILE = 'pnpm-lock.yaml';
-const SKIP = ['node_modules', 'dist', 'coverage', '.git'];
+// Keep the non-Git fallback aligned with .gitignore.
+const SKIP = [
+  '.git',
+  'node_modules',
+  'dist',
+  'coverage',
+  '.vitest',
+  'playwright-report',
+  'test-results',
+  '.DS_Store',
+];
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -29,9 +39,11 @@ function run(...args) {
 
 function walk(dir) {
   return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) => {
+    if (SKIP.includes(entry.name) || /^\.env(?:$|\..*local$)|\.log$/.test(entry.name)) {
+      return [];
+    }
     const path = join(dir, entry.name);
-    if (!entry.isDirectory()) return [path];
-    return SKIP.includes(entry.name) ? [] : walk(path);
+    return entry.isDirectory() ? walk(path) : [path];
   });
 }
 
@@ -52,7 +64,9 @@ function listFiles() {
 // The scope as a whole word: not part of a longer scope or an email address
 const wholeWord = (scope) => new RegExp(`(?<![\\w.@-])${scope}(?![\\w-]|\\.\\w)`, 'g');
 
-const [to, ...extra] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const dryRun = args.includes('--dry-run');
+const [to, ...extra] = args.filter((arg) => arg !== '--dry-run');
 if (!/^@[a-z0-9][a-z0-9-]*$/.test(to ?? '') || extra.length > 0) fail(USAGE);
 
 const texts = new Map();
@@ -95,8 +109,15 @@ for (const [path, text] of texts) {
     result = result.replace(/> \*\*First use:\*\*.*\r?\n(>.*\r?\n)*\r?\n/, '');
   }
   if (result === text) continue;
-  writeFileSync(join(root, path), result);
+  if (!dryRun) writeFileSync(join(root, path), result);
   changed.push(path);
+}
+
+if (dryRun) {
+  console.log(`Would rename ${from} to ${to} in ${changed.length} files:`);
+  console.log(changed.join('\n'));
+  console.log('Would then update the lockfile and format the changed files.');
+  process.exit(0);
 }
 
 run('install', '--no-frozen-lockfile');

@@ -1,9 +1,9 @@
 {
   "name": "tw-ts-template",
   "private": true,
-  "packageManager": "pnpm@11.0.9",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
-    "node": "^24.15.0"
+    "node": "^26.0.0"
   },
   "scripts": {
     "dev": "pnpm --filter web dev",
@@ -15,13 +15,15 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "lint:format": "prettier --write \"**/*.{js,jsx,ts,tsx,css,md,json}\"",
-    "check": "pnpm run \"/^(lint|typecheck|test)$/\"",
-    "verify": "pnpm run lint && pnpm run typecheck && pnpm run build && pnpm run test:coverage && pnpm run test:smoke && pnpm run test:hooks",
+    "check": "pnpm run \"/^(lint|typecheck|test|check:architecture)$/\"",
+    "verify": "pnpm run lint && pnpm run check:architecture && pnpm run typecheck && pnpm run build && pnpm run test:coverage && pnpm run test:smoke && pnpm run test:hooks",
     "test:hooks": "node --test .claude/hooks/hooks.test.mjs",
     "test:scripts": "node --test \"scripts/*.test.mjs\"",
     "init-scope": "node scripts/init-scope.mjs",
     "add-library": "node scripts/add-library.mjs",
-    "prepare": "husky"
+    "prepare": "husky",
+    "check:architecture": "node scripts/architecture.mjs",
+    "verify:full": "pnpm run verify && pnpm --filter web-e2e e2e && pnpm run test:scripts"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",

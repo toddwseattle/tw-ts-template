@@ -47,8 +47,9 @@ pnpm --filter web-e2e exec playwright show-trace <trace.zip>
 pnpm --filter web-e2e exec playwright install chromium   # First run on a new machine
 ```
 
-Playwright starts the dev server, or reuses one already on port 5173. To test a production
-build, run `pnpm --filter web build`, start `pnpm --filter web preview` and set `PLAYWRIGHT_BASE_URL=http://localhost:4173`.
+Playwright starts its own Vite on a worktree-specific port. Set `PLAYWRIGHT_BASE_URL` to
+run against an existing server instead, such as the URL from `pnpm --filter web preview`
+after a build. Failed tests keep traces and screenshots in `apps/web-e2e/test-results/`.
 
 Wait on what the user would see (`await expect(locator).toBeVisible()`), never on a timer. If a
 test only passes on retry, find the race; a retry isn't a fix.

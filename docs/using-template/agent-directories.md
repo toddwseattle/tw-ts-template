@@ -9,6 +9,7 @@ The reasoning is in [ADR 0003](../agent/decisions/0003-agent-instructions.md).
 | `CLAUDE.md` (root and each package)        | Imports the `AGENTS.md` beside it; the root adds Claude-only notes |
 | `.github/copilot-instructions.md`          | Points GitHub Copilot to `AGENTS.md`                               |
 | `.claude/skills/`                          | Step-by-step procedures                                            |
+| `.agents/skills/`                          | Links to the same procedures for Codex                             |
 | `.claude/agents/reviewer.md`               | Independent review of a finished change                            |
 | `.claude/settings.json`                    | Pre-approved commands, protected files and hooks                   |
 | `.claude/hooks/`                           | Scripts the hooks run, with tests (`pnpm test:hooks`)              |
@@ -50,4 +51,10 @@ can name one:
   the line into a check.
 - **A line nobody would miss:** delete it. Every line is read in every session.
 - **A new skill:** add `.claude/skills/<name>/SKILL.md` with a `name` and a `description` that
-  says what it does and when to use it, then add its name to the list in `AGENTS.md`.
+  says when to use it. Link the directory into `.agents/skills/` and list it in `AGENTS.md`.
+  For example, run `ln -s ../../.claude/skills/my-skill .agents/skills/my-skill`. Use a
+  checkout with Git symlinks enabled for Codex discovery. The originals remain readable
+  in `.claude/skills/` on systems without symlink support.
+
+Use the [evaluation scenarios](../../evals/README.md) to compare an instruction change
+across fresh worktrees.

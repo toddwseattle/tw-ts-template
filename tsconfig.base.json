@@ -10,8 +10,7 @@
     "isolatedModules": true,
     "allowSyntheticDefaultImports": true,
     "paths": {
-      "@tmpl/shared-types": ["./packages/shared-types/src/index.ts"],
-      "@tmpl/shared-types/*": ["./packages/shared-types/src/*"]
+      "@tmpl/shared-types": ["./packages/shared-types/src/index.ts"]
     }
   }
 }

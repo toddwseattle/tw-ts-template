@@ -14,5 +14,5 @@ when collaborating with AI coding assistants.
 ## The three most important habits
 
 1. **Write a story spec before building a feature.** See [story-creation.md](story-creation.md).
-2. **Run `pnpm verify` before any PR.** It is the same gate CI runs.
+2. **Run `pnpm verify` before any PR.** Use `pnpm verify:full` for all three CI suites.
 3. **Use the skills to add packages and apps.** They cover the wiring that is easy to miss.

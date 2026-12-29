@@ -16,7 +16,7 @@ packages/
 └── shared-types/ Pure TypeScript + Zod schemas · no Node built-ins
 ```
 
-**Toolchain:** pnpm 11 · TypeScript 6.0 strict · ESLint 9 flat config ·
+**Toolchain:** pnpm 12 · TypeScript 6.0 strict · ESLint 9 flat config ·
 Prettier 3 · Husky + lint-staged · GitHub Actions CI · Dependabot
 
 **Agent setup:** one `AGENTS.md` brief shared by Claude Code, GitHub Copilot and Codex ·
@@ -26,8 +26,8 @@ per-package briefs · 4 skills · a reviewer agent · story specs · ADRs
 
 ## Prerequisites
 
-- **Node 24.15 or later in the 24.x line** — use [nvm](https://github.com/nvm-sh/nvm): `nvm install`
-- **pnpm 11** — `npm install -g pnpm@11` or `corepack enable && corepack prepare pnpm@11 --activate`
+- **Node 26 LTS** — use [nvm](https://github.com/nvm-sh/nvm): `nvm install`
+- **pnpm 12** — install the version in `package.json` with `npm install -g "$(node -p "require('./package.json').packageManager")"`
 
 ---
 
@@ -42,6 +42,7 @@ cd my-project
 pnpm install
 
 # 3. Replace the placeholder package scope with your own
+pnpm init-scope @myproject --dry-run
 pnpm init-scope @myproject
 
 # 4. Start the web app
@@ -57,16 +58,24 @@ pnpm verify
 
 ### Workspace-wide
 
-| Command            | What it does                                               |
-| ------------------ | ---------------------------------------------------------- |
-| `pnpm dev`         | Start web SPA dev server                                   |
-| `pnpm build`       | Build the apps                                             |
-| `pnpm test`        | Run all Vitest tests in parallel                           |
-| `pnpm typecheck`   | Type-check all packages                                    |
-| `pnpm check`       | lint + typecheck + unit tests, for use while working       |
-| `pnpm verify`      | lint + typecheck + build + coverage + smoke and hook tests |
-| `pnpm lint`        | ESLint all packages                                        |
-| `pnpm lint:format` | Prettier format everything                                 |
+| Command                   | What it does                                                   |
+| ------------------------- | -------------------------------------------------------------- |
+| `pnpm dev`                | Start web SPA dev server                                       |
+| `pnpm build`              | Build the apps                                                 |
+| `pnpm test`               | Run all Vitest tests in parallel                               |
+| `pnpm typecheck`          | Type-check all packages                                        |
+| `pnpm check`              | Lint, boundaries, types and unit tests                         |
+| `pnpm verify`             | Lint, boundaries, types, build, coverage, smoke and hook tests |
+| `pnpm verify:full`        | Run all three CI suites locally (requires Git and Chromium)    |
+| `pnpm check:architecture` | Check dependencies, public exports and runtime boundaries      |
+| `pnpm lint`               | ESLint all packages                                            |
+| `pnpm lint:format`        | Prettier format everything                                     |
+
+For `pnpm verify:full`, install the browser once with
+`pnpm --filter web-e2e exec playwright install chromium`. Playwright launches Vite on a
+port derived from the checkout path and refuses to use an unrelated server. Set
+`PLAYWRIGHT_BASE_URL` to use an existing server. CI keeps failed browser traces and
+screenshots for seven days.
 
 ### Per-package
 
@@ -85,7 +94,10 @@ pnpm --filter web-e2e e2e:ui           # Playwright interactive UI
 ## Conventions
 
 - **Shared packages run in the browser and Node**, unless created as `node-only` or
-  `browser-only`. ESLint blocks Node built-ins in all but `node-only` packages.
+  `browser-only`. The generator records this choice in the
+  package manifest's `runtime` field. Declare dependencies explicitly, import only the
+  public package root, and keep the workspace graph acyclic. To add a Node app outside
+  `apps/cli` or `apps/*-e2e`, set `"runtime": "node-only"` in its manifest.
 - **70% test coverage is enforced** in every package, and untested files count. Aim for 80%.
 - **TypeScript and ESLint are held back on purpose.** See
   [ADR 0002](docs/agent/decisions/0002-dependency-version-ceilings.md).
@@ -117,12 +129,13 @@ a matching Playwright project.
 2. Ask your assistant to implement it. `pnpm verify` tells you both whether it works.
 3. Have the `reviewer` agent check the result against the story, then open a PR.
 
-| Guide                                                     | What it covers                        |
-| --------------------------------------------------------- | ------------------------------------- |
-| [Getting started](docs/using-template/getting-started.md) | Rename the scope, install, verify     |
-| [Story creation](docs/using-template/story-creation.md)   | Writing specs an agent can build from |
-| [Agent setup](docs/using-template/agent-directories.md)   | What each instruction file is for     |
-| [Decisions](docs/agent/decisions/)                        | Why the template is built this way    |
+| Guide                                                     | What it covers                                    |
+| --------------------------------------------------------- | ------------------------------------------------- |
+| [Getting started](docs/using-template/getting-started.md) | Rename the scope, install, verify                 |
+| [Story creation](docs/using-template/story-creation.md)   | Writing specs an agent can build from             |
+| [Agent setup](docs/using-template/agent-directories.md)   | What each instruction file is for                 |
+| [Agent evaluations](evals/README.md)                      | Compare tools on repeatable CLI and library tasks |
+| [Decisions](docs/agent/decisions/)                        | Why the template is built this way                |
 
 ---
 

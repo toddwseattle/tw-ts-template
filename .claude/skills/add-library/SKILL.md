@@ -23,8 +23,8 @@ pnpm add-library <name> <type> [--zod]
 ```
 
 The script copies its configuration from `packages/shared-types`, so versions and compiler
-settings match. It also adds the path alias to `tsconfig.base.json`, exempts `node-only`
-packages from the ESLint built-ins rule, and installs.
+settings match. It records the selected `runtime` for ESLint and the architecture check,
+adds the public alias to `tsconfig.base.json`, and installs.
 
 For React components, also run:
 

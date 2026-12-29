@@ -18,6 +18,7 @@ const write = (path, lines) =>
 
 before(() => {
   repo = copyRepo();
+  succeeds('pnpm', 'init-scope', '@custom-scope');
   const template = readFileSync(
     join(repo.dir, 'packages/shared-types/package.json'),
     'utf8',
@@ -61,7 +62,9 @@ after(() => repo?.remove());
 test('new packages pass lint, typecheck and coverage', async () => {
   const options = { cwd: repo.dir, shell: process.platform === 'win32', maxBuffer: 1e8 };
   const check = (script) => promisify(execFile)('pnpm', [script], options);
-  await Promise.all(['lint', 'typecheck', 'test:coverage'].map(check));
+  await Promise.all(
+    ['lint', 'check:architecture', 'typecheck', 'test:coverage'].map(check),
+  );
 });
 
 test('only node-only packages may import Node built-ins', () => {
@@ -101,6 +104,8 @@ test('an app can bundle a package that uses Node built-ins', () => {
     '',
     'console.log(dbClientReady());',
   ]);
+  succeeds('pnpm', 'check:architecture');
+  succeeds('pnpm', 'install', '--frozen-lockfile');
   succeeds('pnpm', '--filter', 'cli', 'build');
   assert.equal(run('node', 'apps/cli/dist/main.js').stdout.trim(), 'true');
 });

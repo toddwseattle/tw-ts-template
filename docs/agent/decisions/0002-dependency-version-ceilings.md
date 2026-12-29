@@ -1,7 +1,7 @@
 # ADR 0002 — Dependency Version Ceilings
 
 **Status:** Accepted
-**Date:** 2026-07-14
+**Date:** 2026-07-14, reviewed 2026-12-29
 
 ## Context
 
@@ -14,7 +14,7 @@ what to check before doing so.
 
 ## Decision
 
-**TypeScript stays on `^6.0.3` (not `7.x`).**
+**TypeScript stays on the 6.0 line.**
 
 - `typescript-eslint` (both the meta package and `@typescript-eslint/eslint-plugin` /
   `parser`) declares a peer dependency of `typescript: '>=4.8.4 <6.1.0'`.
@@ -23,26 +23,26 @@ what to check before doing so.
 - Re-check: `npm view typescript-eslint@latest peerDependencies` — bump once the range
   includes `7.x`.
 
-**ESLint stays on `^9.39.5` (not `10.x`).**
+**ESLint stays on the 9.x line.**
 
-- `eslint-plugin-react`, `eslint-plugin-jsx-a11y`, and `eslint-plugin-import` (all used
-  in `eslint.config.cjs`) declare peer ranges that cap below ESLint 10.
-- `@eslint/js` and `@eslint/eslintrc` must track the same ESLint 9.x line.
+- ESLint 9 is deprecated. Its replacement is blocked by peer ranges in
+  `eslint-plugin-react`, `eslint-plugin-jsx-a11y` and `eslint-plugin-import`.
+- Keep `@eslint/js` on the same major as ESLint. Verify the full workspace with
+  `pnpm install --frozen-lockfile --strict-peer-dependencies` and `pnpm verify:full`.
 - Re-check: `npm view eslint-plugin-react@latest peerDependencies` (repeat for
   `eslint-plugin-jsx-a11y` and `eslint-plugin-import`) — bump ESLint once all three
   support `^10`.
 
 **`@types/node` tracks the pinned Node major, not the newest published line.**
 
-- Root `package.json` pins `engines.node: "^24.15.0"` (24.15 is the minimum for jsdom 31).
-  `@types/node` should match that major (`^24`), not the newer `26.x` line that targets a
-  Node major this template doesn't run.
+- The default runtime is Node 26 LTS. Keep `.nvmrc`, `engines.node`, `@types/node`,
+  the CLI build target and the Dependabot ceiling aligned.
 - Re-check: move `@types/node` to a new major only after moving `engines.node` to it.
 
 ## Consequences
 
-- `pnpm outdated` will always show `typescript`, `eslint`, `@eslint/js`, and
-  `@types/node` as behind "Latest" — this is expected and does not indicate drift.
+- `pnpm outdated` may show `typescript`, `eslint`, `@eslint/js`, and
+  possibly `@types/node` behind the latest releases when the major versions diverge.
 - `.github/dependabot.yml` ignores versions above these ceilings. When a ceiling lifts,
   remove its `ignore` entry too.
 - Before bumping any of the four, verify the peer-dependency constraint above has

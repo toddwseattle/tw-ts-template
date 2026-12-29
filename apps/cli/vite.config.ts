@@ -29,8 +29,8 @@ export default defineConfig({
       formats: ['es'],
       fileName: 'main',
     },
-    rollupOptions: { external: isExternal },
-    target: 'node22',
+    rolldownOptions: { external: isExternal },
+    target: 'node26',
     outDir: 'dist',
   },
   test: {
