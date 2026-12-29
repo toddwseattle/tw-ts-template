@@ -15,10 +15,10 @@ Or use GitHub's "Use this template" button to create a new repo from it.
 pnpm install
 ```
 
-Requires Node 24 and pnpm 11. If you use nvm:
+Requires Node 24.15 or later in the 24.x line, and pnpm 11. If you use nvm:
 
 ```bash
-nvm use          # reads .nvmrc → node 24
+nvm install      # reads .nvmrc → latest Node 24
 npm install -g pnpm@11
 ```
 

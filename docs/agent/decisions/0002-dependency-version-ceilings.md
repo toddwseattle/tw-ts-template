@@ -34,7 +34,7 @@ what to check before doing so.
 
 **`@types/node` tracks the pinned Node major, not the newest published line.**
 
-- Root `package.json` pins `engines.node: "24.x"`. `@types/node` should match that
+- Root `package.json` pins `engines.node: "^24.15.0"` (24.15 is the minimum for jsdom 31). `@types/node` should match that
   major (`^24.13.3`), not the newer `26.x` line that targets a Node major this
   template doesn't run.
 - Re-check: bump `@types/node` only after bumping `engines.node`.
