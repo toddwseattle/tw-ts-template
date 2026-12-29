@@ -12,7 +12,8 @@ export function copyRepo() {
   const args = ['ls-files', '--cached', '--others', '--exclude-standard', '-z'];
   const files = execFileSync('git', args, { cwd: root, encoding: 'utf8' }).split('\0');
   for (const file of files) {
-    if (file && existsSync(join(root, file))) cpSync(join(root, file), join(dir, file));
+    if (!file || !existsSync(join(root, file))) continue;
+    cpSync(join(root, file), join(dir, file), { verbatimSymlinks: true });
   }
 
   const run = (command, ...args) =>

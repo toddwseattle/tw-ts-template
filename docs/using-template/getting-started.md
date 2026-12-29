@@ -11,11 +11,11 @@ Or use GitHub's "Use this template" button to create a new repo from it.
 
 ## 2. Install dependencies
 
-Requires Node 24.15 or later in the 24.x line, and pnpm 11. If you use nvm:
+Use Node 26 LTS and the pnpm release in the root manifest. With nvm, run
 
 ```bash
-nvm install      # reads .nvmrc → latest Node 24
-npm install -g pnpm@11
+nvm install      # reads .nvmrc
+npm install -g "$(node -p "require('./package.json').packageManager")"
 ```
 
 Then install the dependencies:
@@ -29,6 +29,7 @@ pnpm install
 Shared packages use a placeholder scope. Replace it with your own before your first commit:
 
 ```bash
+pnpm init-scope @myproject --dry-run  # preview files without writing
 pnpm init-scope @myproject
 ```
 
@@ -44,14 +45,19 @@ pnpm verify
 This runs in order:
 
 1. `pnpm lint` — ESLint, including Prettier formatting of code
-2. `pnpm typecheck` — TypeScript across all packages
-3. `pnpm build` — the web app and CLI
-4. `pnpm test:coverage` — all Vitest suites, 70% coverage gate
-5. `pnpm test:smoke` — runs the built CLI
-6. `pnpm test:hooks` — checks the Claude Code hooks
+2. `pnpm check:architecture` — check workspace dependencies and imports
+3. `pnpm typecheck` — TypeScript across all packages
+4. `pnpm build` — the web app and CLI
+5. `pnpm test:coverage` — all Vitest suites, 70% coverage gate
+6. `pnpm test:smoke` — runs the built CLI
+7. `pnpm test:hooks` — checks the Claude Code hooks
 
 All of them must pass before your first commit. While working, `pnpm check` is quicker: it runs
-lint, typecheck and the unit tests.
+lint, architecture checks, typecheck and the unit tests.
+
+To reproduce all three CI jobs locally in a Git checkout, install Chromium once with
+`pnpm --filter web-e2e exec playwright install chromium`, then run `pnpm verify:full`.
+The script tests install dependencies in temporary copies and may need registry access.
 
 ## 5. Start the dev server
 
