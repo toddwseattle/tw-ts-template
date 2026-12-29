@@ -26,7 +26,7 @@ per-package briefs · 4 skills · a reviewer agent · story specs · ADRs
 
 ## Prerequisites
 
-- **Node 24** — use [nvm](https://github.com/nvm-sh/nvm): `nvm use`
+- **Node 24.15 or later in the 24.x line** — use [nvm](https://github.com/nvm-sh/nvm): `nvm install`
 - **pnpm 11** — `npm install -g pnpm@11` or `corepack enable && corepack prepare pnpm@11 --activate`
 
 ---

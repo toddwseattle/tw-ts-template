@@ -11,15 +11,17 @@ Or use GitHub's "Use this template" button to create a new repo from it.
 
 ## 2. Install dependencies
 
+Requires Node 24.15 or later in the 24.x line, and pnpm 11. If you use nvm:
+
 ```bash
-pnpm install
+nvm install      # reads .nvmrc → latest Node 24
+npm install -g pnpm@11
 ```
 
-Requires Node 24 and pnpm 11. If you use nvm:
+Then install the dependencies:
 
 ```bash
-nvm use          # reads .nvmrc → node 24
-npm install -g pnpm@11
+pnpm install
 ```
 
 ## 3. Set your package scope
